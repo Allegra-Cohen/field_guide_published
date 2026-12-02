@@ -46,15 +46,24 @@
      where `1vw` is 3.75px and the floor is the only thing holding this text up. The
      right column only exists from 1024px, so the lower floor is scoped to where the
      column is. Below that these are exactly the values they have always been. */
-  --note-text: clamp(12pt, 1vw, 15pt);
-  --form-text: clamp(12pt, 1vw, 16pt);
+  --note-text: clamp(1rem, 1vw, 1.25rem);
+  --form-text: clamp(1rem, 1vw, 1.3333rem);
 
+}
+
+/* WIDE SCREENS ARE DRAWN AT 125%. Allegra reviewed the whole site in Safari zoomed two
+   steps in (125%), so on wide screens the base size is 125%: every rem (text,
+   drawings, spacing) is a quarter bigger, while window-relative sizes (vw, %) stay as
+   they are — which is exactly what browser zoom does. Sizes are in rem, NOT pt or px,
+   for this reason. Phones are untouched (never reviewed zoomed). 2026-12-01. */
+@media (min-width: 1024px) {
+  html { font-size: 125%; }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --note-text: clamp(10pt, 1vw, 15pt);
-    --form-text: clamp(10pt, 1vw, 16pt);
+    --note-text: clamp(0.8333rem, 1vw, 1.25rem);
+    --form-text: clamp(0.8333rem, 1vw, 1.3333rem);
   }
 }
 
@@ -75,7 +84,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
-  font-size: clamp(14pt, 1.2vw, 20pt);
+  font-size: clamp(1.1667rem, 1.2vw, 1.6667rem);
 }
 
 /* Markdown prose styles */
@@ -466,7 +475,7 @@ blockquote {
 /* The home page's right column is narrower than the blog's, so the fork gets the
    width; the signup inside it shrinks to match (Allegra, 2026-12-01). */
 :root { --right-col-home: clamp(9rem, 12vw, 14rem); }
-.fg-signup-small { --form-text: clamp(9pt, 0.8vw, 12pt); }
+.fg-signup-small { --form-text: clamp(0.75rem, 0.8vw, 1rem); }
 
 /* Wide screens show the fork instead of the list. A plain rule, NOT Tailwind's
    `lg:hidden`: `.fg-remark-list { display: flex }` above is unlayered and would win. */
@@ -484,7 +493,7 @@ blockquote {
 .fg-action:link,
 .fg-action:visited {
   font-family: var(--font-lato), sans-serif;
-  font-size: clamp(11pt, 1vw, 14pt);
+  font-size: clamp(0.9167rem, 1vw, 1.1667rem);
   font-weight: 400;
   /* Black text (Allegra), so the fill is the palette colour LIGHTENED toward white
      to keep it readable; the border keeps the full colour. */

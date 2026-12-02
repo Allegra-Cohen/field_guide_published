@@ -81,8 +81,8 @@ export function Sidebar() {
 
         <DrivableDrawing
           src="/drawings/gumdrop_red.png"
-          size="40px"
-          initialLeft="calc(50% - 20px)"
+          size="2.5rem"
+          initialLeft="calc(50% - 1.25rem)"
           initialBottom="2.5rem"
           label="mischief"
           labelColor={RUST}
