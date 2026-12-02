@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The reader is its own Vite app with its own config (reader/package.json).
+    "reader/**",
   ]),
 ]);
 

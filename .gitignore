@@ -40,5 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# The reader (its own Vite app): dependencies and build output. The build is
+# published by export_guide.py into public/read/, which IS tracked.
+/reader/node_modules/
+/reader/dist-viewer/
+/reader/dist-preview-cards/
+
 # Internal planning notes (moved from the blog, where they were never committed either).
 /notes/

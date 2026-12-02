@@ -1,0 +1,15 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import PreviewCard from './PreviewCard'
+import './styles.css'
+
+// The link-preview card's entry — its own file for the same reason `viewer-main.tsx` is
+// its own file: whatever this imports is what gets packaged, and this must pull in the
+// diagram and nothing else. See PreviewCard.tsx.
+//
+// NOT StrictMode, deliberately, and this is the one place that matters. StrictMode
+// double-invokes effects in development; the diagram measures its labels in an effect and
+// re-lays itself from the result, and the generator screenshots the moment the card says
+// it is ready. A second pass firing after that signal is a photograph of a page that was
+// still moving. The reader's build keeps StrictMode — there, nothing is holding a camera.
+ReactDOM.createRoot(document.getElementById('root')!).render(<PreviewCard />)

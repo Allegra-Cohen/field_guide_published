@@ -1,0 +1,92 @@
+/* The link-preview card's own frame. Imported ONLY by PreviewCard.tsx, so none of it
+   reaches the published viewer — see that file for why this build stays private.
+
+   `styles.css` comes in through `TextPrioritized`'s own chain and brings the diagram's
+   appearance with it; everything here is the frame around it. */
+
+/* 1200×630 — the size every link preview is cropped toward. Fixed, not responsive: this
+   page is never looked at by a person and never resized. The generator sets the viewport
+   to match, so the screenshot is the element, one pixel to one pixel, at DPR 2. */
+.pc-card {
+  width: 1200px;
+  height: 630px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 3rem 4rem;
+  background: #fff8ed;
+  overflow: hidden;
+}
+
+/* The diagram takes the room the title doesn't. `min-height: 0` so a tall diagram is
+   bounded by the card rather than pushing the title off the bottom edge — the frame is
+   fixed, so something has to give, and it must not be the words. */
+.pc-diagram {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* `.tp-diagram` measures its own host to lay itself out, so giving it the full width
+   here is what makes the boxes spread landscape instead of stacking into a margin. */
+.pc-diagram .tp-diagram {
+  width: 100%;
+  /* No legend on a card, so none of the strip `styles.css` reserves for it. PreviewCard.tsx
+     scales by the grid alone; with the strip left in, the scaled drawing overflowed the
+     frame and lost its top row and its legend to the crop (2026-09-30). */
+  padding-bottom: 0;
+}
+
+/* Allegra's call: a card has nobody to explain the shapes to. */
+.pc-diagram .tp-legend {
+  display: none;
+}
+
+/* Underneath, and larger than the diagram's own labels — Allegra's call. Lato, the face
+   the blog heads everything in. */
+.pc-title {
+  flex: 0 0 auto;
+  margin: 0;
+  font-family: 'Lato', var(--font-sans);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.pc-error {
+  font-family: 'Lato', var(--font-sans);
+  font-size: 1.5rem;
+  color: #a53f2a;
+}
+
+/* The enlargement. `TextPrioritized` never grows past its natural size — its own `fit`
+   factor only shrinks, because in the reader its job is squeezing a diagram into a narrow
+   margin — so filling a 1200px card is done here, by a scale factor PreviewCard.tsx
+   measures. See the note there.
+
+   `transform` does not affect layout, so this element keeps its natural footprint and the
+   visual grows outward from the middle of it; the flex centring above is what keeps that
+   growth centred in the frame. */
+/* WIDTH IS NOT DECORATION HERE — without it the card draws nothing at all.
+   `TextPrioritized` reads the width of the element it sits in and packs its boxes into
+   however many columns fit, so a host of zero width means zero columns and an empty
+   card. This wrapper was inserted between `.pc-diagram` and the diagram to carry the
+   transform, which left `.tp-diagram { width: 100% }` resolving against a wrapper whose
+   own width came from its content — each waiting on the other, both settling at 0. The
+   card still reported itself ready (the scale fell back to 1) and the generator
+   photographed a title with no picture. */
+.pc-scale {
+  width: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}

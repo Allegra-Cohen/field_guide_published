@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- THE SAME FONTS AS THE READER, and not as a nicety. `TextPrioritized` lays the
+         diagram out by MEASURING rendered labels, so the faces present at measurement
+         time decide the geometry. Screenshot this page with the fallback serif loaded
+         and the picture is a different picture from the one readers see. The generator
+         additionally waits on `document.fonts.ready` before capturing. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>preview card</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="../src/preview-card-main.tsx"></script>
+  </body>
+</html>
