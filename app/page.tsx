@@ -4,7 +4,7 @@ import { VisitCounter } from "@/app/components/VisitCounter";
 import { OpenIcon } from "@/app/components/OpenIcon";
 import { Fork } from "@/app/components/Fork";
 import { ActionButtons } from "@/app/components/ActionButtons";
-import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site";
+import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 
 // The home page: the remark list. MOVED FROM THE BLOG's /field-guide (step 2.2 of the
 // site split); the list itself is unchanged, the chrome around it is this site's own
@@ -20,6 +20,7 @@ export const metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: "/",
+    images: [OG_IMAGE],
   },
 };
 

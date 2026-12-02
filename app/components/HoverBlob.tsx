@@ -15,11 +15,14 @@ export function HoverBlob({
   label,
   blobStyle,
   labelStyle,
+  labelAlways = false,
   children,
 }: {
   color: string;
   blobIndex?: number;
   label?: string;
+  /** Show the label all the time, not just on hover (the sidebar, 2026-12-02). */
+  labelAlways?: boolean;
   blobStyle?: React.CSSProperties;
   labelStyle?: React.CSSProperties;
   children: React.ReactNode;
@@ -77,7 +80,7 @@ export function HoverBlob({
             fontWeight: 400,
             color,
             pointerEvents: "none",
-            opacity: hovered ? 1 : 0,
+            opacity: labelAlways || hovered ? 1 : 0,
             ...labelStyle,
           }}
         >

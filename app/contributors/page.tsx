@@ -1,6 +1,7 @@
 import { Sidebar } from "@/app/components/Sidebar";
 import { Headshot } from "@/app/components/Headshot";
 import { CONTRIBUTORS } from "@/lib/contributors";
+import { CornerGumdrop } from "@/app/components/Gumdrop";
 
 // Contributors: pictures and names for now (Allegra, 2026-12-01). The full page, with
 // spotlight interviews, is ROADMAP step 6. The list lives in lib/contributors.ts.
@@ -27,6 +28,7 @@ export default function ContributorsPage() {
           ))}
         </ul>
       </main>
+      <CornerGumdrop />
     </div>
   );
 }

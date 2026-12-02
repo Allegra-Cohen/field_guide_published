@@ -313,7 +313,7 @@ blockquote {
   height: 100dvh;
   flex-direction: column;
   align-items: center;
-  gap: clamp(2rem, 7vh, 4.5rem);
+  gap: clamp(2.5rem, 8.5vh, 5.5rem); /* was clamp(2rem, 7vh, 4.5rem); farther apart once the labels went permanent (Allegra, 2026-12-02) */
   padding: 2.5rem 1rem 0;
 }
 .fg-sidebar-item { display: block; }
@@ -391,6 +391,21 @@ blockquote {
 }
 .fg-fork-label:hover,
 .fg-fork-label[aria-expanded="true"] { color: var(--accent-secondary); transition: color 0.15s ease; }
+/* A small "v" after the branch name, so people know it opens (Allegra, 2026-12-02).
+   Drawn from two borders so it takes the label's colour, hover purple included; it
+   flips to point up while the branch's description is open. */
+.fg-fork-label::after {
+  content: "";
+  display: inline-block;
+  width: 0.38em;
+  height: 0.38em;
+  margin-left: 0.45em;
+  border-right: 0.12em solid currentColor;
+  border-bottom: 0.12em solid currentColor;
+  transform: translateY(-0.28em) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.fg-fork-label[aria-expanded="true"]::after { transform: translateY(-0.05em) rotate(-135deg); }
 /* A branch's description: the note box, pale purple (Allegra, 2026-12-01) — the same
    strength of tint a post's note takes from its rule. Between the name and the posts. */
 .fg-fork-about {
@@ -507,6 +522,21 @@ blockquote {
   transition: opacity 0.15s ease;
 }
 .fg-action:hover { opacity: 0.85; }
+
+/* The gumdrop (components/Gumdrop.tsx). Inline: beside Subscribe, centred on the
+   button. Corner: mirrors where it sat in the left column (centred in --left-col,
+   2.5rem up from the bottom), now from the right. */
+/* `top: -0.5rem`: lifted (1rem, then back down to 0.5rem), so there's room under its "mischief" label (Allegra,
+   2026-12-02). A lift rather than a margin, so the Subscribe button doesn't move. */
+.fg-gumdrop-inline { position: relative; top: -0.5rem; width: 2.5rem; height: 2.5rem; align-self: center; margin-right: 2.4rem; }
+.fg-gumdrop-corner {
+  position: fixed;
+  right: calc(var(--left-col) / 2 - 1.25rem);
+  bottom: 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  z-index: 5;
+}
 
 .fg-actions-form {
   display: grid;

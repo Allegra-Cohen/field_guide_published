@@ -1,6 +1,7 @@
 import { Sidebar } from "@/app/components/Sidebar";
 import { renderMarkdownFile } from "@/lib/field-guide";
 import { EmailSignup } from "@/app/components/EmailSignup";
+import { CornerGumdrop } from "@/app/components/Gumdrop";
 
 // The About page: the home page's whole old intro (Allegra, 2026-12-01), from
 // app/about/about.md, under "Welcome to the Guide!", with the signup on the right.
@@ -29,6 +30,7 @@ export default function AboutPage() {
       <div className="fg-signup-small self-start lg:mt-40 mt-8 mb-16 mx-auto lg:mx-0 w-1/2 lg:w-auto lg:pr-6">
         <EmailSignup label="Get notified about new entries" />
       </div>
+      <CornerGumdrop />
     </div>
   );
 }

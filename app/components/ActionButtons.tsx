@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { EmailSignup } from "./EmailSignup";
+import { InlineGumdrop } from "./Gumdrop";
 
 // The home page's bottom-right Subscribe button (the Guide's purple): only a button
 // until clicked, then the signup form slides open above it. Contribute and Submit a
@@ -23,6 +24,7 @@ export function ActionButtons() {
       </div>
 
       <div className="fg-actions-row">
+        <InlineGumdrop />
         <button type="button" className="fg-action" aria-expanded={subscribing}
                 style={{ "--btn": "var(--guide-purple)" } as React.CSSProperties}
                 onClick={() => setSubscribing((s) => !s)}>
