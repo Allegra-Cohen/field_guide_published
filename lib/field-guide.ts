@@ -64,12 +64,6 @@ function readRemarkNames(): Record<string, string> {
 // MISSING FILE = NO CHIPS, not a failed build.
 const graphFile = path.join(process.cwd(), "public", "read", "read-graph.json");
 
-// The curator's handle BEFORE it was renamed to Allegra (2026-11-30). The payload
-// published today predates the rename, so every remark says "curator"; shown as a chip
-// that would read CURATOR. Hidden until the step 3 republish carries the real name, after
-// which this matches nothing and can go.
-const STALE_HANDLE = "curator";
-
 function readAuthors(): Record<string, string[]> {
   if (!fs.existsSync(graphFile)) return {};
   const graph = JSON.parse(fs.readFileSync(graphFile, "utf8")) as {
@@ -77,8 +71,7 @@ function readAuthors(): Record<string, string[]> {
   };
   return Object.fromEntries((graph.artifacts ?? []).map((a) => [
     a.id,
-    (a.author == null ? [] : Array.isArray(a.author) ? a.author : [a.author])
-      .filter((name) => name !== STALE_HANDLE),
+    (a.author == null ? [] : Array.isArray(a.author) ? a.author : [a.author]),
   ]));
 }
 
