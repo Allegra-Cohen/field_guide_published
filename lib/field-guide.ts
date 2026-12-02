@@ -39,10 +39,9 @@ const introFile = path.join(process.cwd(), "app/intro.md");
 //
 // THE TRAILING SLASH IS LOAD-BEARING — see the note in page.tsx. It is part of VIEWER
 // and the query goes after it.
-// STEP 2.2 → 2.3 (development/ROADMAP.md in the field guide repo): until the viewer moves
-// here, it still lives on the blog, so this is that absolute address. Step 2.3 makes it
-// "/read/".
-const VIEWER = "https://www.seewhatuthink.com/field-guide/read/";
+// The reader lives on this site at /read/ (step 2.3 of the site split, 2026-12-01;
+// before that, on the blog at /field-guide/read/). Published here by export_guide.py.
+const VIEWER = "/read/";
 
 const slugsFile = path.join(
   process.cwd(), "public", "read", "remarkSlugs.json");
@@ -62,11 +61,14 @@ function readRemarkNames(): Record<string, string> {
 // viewer — here, from step 2.3 on, at public/read/. One `author` per remark today (the
 // author's users.handle); a list is accepted too, for when there are several.
 //
-// MISSING FILE = NO CHIPS, not a failed build: until step 2.3 exports the payload into
-// this repo there is nothing to read, and the site is still worth building. NOTE the
-// copy published before 2026-11-30 says "curator", not "Allegra"; the step 3 republish
-// fixes that.
+// MISSING FILE = NO CHIPS, not a failed build.
 const graphFile = path.join(process.cwd(), "public", "read", "read-graph.json");
+
+// The curator's handle BEFORE it was renamed to Allegra (2026-11-30). The payload
+// published today predates the rename, so every remark says "curator"; shown as a chip
+// that would read CURATOR. Hidden until the step 3 republish carries the real name, after
+// which this matches nothing and can go.
+const STALE_HANDLE = "curator";
 
 function readAuthors(): Record<string, string[]> {
   if (!fs.existsSync(graphFile)) return {};
@@ -75,7 +77,8 @@ function readAuthors(): Record<string, string[]> {
   };
   return Object.fromEntries((graph.artifacts ?? []).map((a) => [
     a.id,
-    a.author == null ? [] : Array.isArray(a.author) ? a.author : [a.author],
+    (a.author == null ? [] : Array.isArray(a.author) ? a.author : [a.author])
+      .filter((name) => name !== STALE_HANDLE),
   ]));
 }
 

@@ -1,10 +1,21 @@
 import type { MetadataRoute } from "next";
+import fs from "fs";
+import path from "path";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-// The list page only, for now. /about/ and /contributors/ are empty until they have
-// content; the viewer's pages (/read/…) join when the viewer moves here in step 2.3.
+// The home page, About, and every remark's own page in the reader (/read/<name>/, the
+// folders export_guide.py writes — one per name in remarkSlugs.json). /contributors/ is
+// left out until it has more than a picture.
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 }];
+  const slugsFile = path.join(process.cwd(), "public", "read", "remarkSlugs.json");
+  const names: string[] = fs.existsSync(slugsFile)
+    ? Object.keys(JSON.parse(fs.readFileSync(slugsFile, "utf8")))
+    : [];
+  return [
+    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/about/`, changeFrequency: "monthly", priority: 0.5 },
+    ...names.map((n) => ({ url: `${SITE_URL}/read/${n}/`, changeFrequency: "monthly" as const, priority: 0.8 })),
+  ];
 }
