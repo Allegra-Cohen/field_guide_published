@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Internal planning notes (moved from the blog, where they were never committed either).
 /notes/
+
+# Private development notes: plans, audits (SEO_plan.md, VISITOR_HYGIENE.md). Never committed.
+/development/

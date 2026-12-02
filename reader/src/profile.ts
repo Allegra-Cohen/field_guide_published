@@ -53,6 +53,15 @@ export type Profile = {
    * `Open full text ↗` button instead.
    */
   fullText: boolean
+  /**
+   * The contributors page, which a jade attribution chip (remark byline, summary
+   * chip) links to as `<contributorsHref>#<handle, lowercased>`. Added 2026-12-02.
+   *
+   * `null` in the guide: the curator app has no contributors page, so the chips stay
+   * plain labels. The published site has one (/contributors/), with an anchor per
+   * contributor keyed by the same handle (lib/contributors.ts over there).
+   */
+  contributorsHref: string | null
 }
 
 export const profile: Profile = {
@@ -61,4 +70,5 @@ export const profile: Profile = {
   remarkListHref: null,
   graphSource: 'api',
   fullText: true,
+  contributorsHref: null,
 }

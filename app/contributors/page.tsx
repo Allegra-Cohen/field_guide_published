@@ -20,7 +20,7 @@ export default function ContributorsPage() {
         </h1>
         <ul className="fg-contributors">
           {CONTRIBUTORS.map((c) => (
-            <li key={c.name} className="fg-contributor">
+            <li key={c.name} id={c.handle.toLowerCase()} className="fg-contributor">
               <Headshot src={c.picture} hoverSrc={c.pictureHover} alt={c.name} />
               <a className="fg-contributor-name" href={c.href}>{c.name}</a>
               {c.role && <span className="fg-contributor-role">{c.role}</span>}

@@ -180,10 +180,15 @@ export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
                   <div className={`fg-fork-note-wrap${isOpen ? " open" : ""}`} aria-hidden={!isOpen}>
                     <div className="fg-fork-note-clip">
                       <div className="fg-fork-note">
-                        {/* The reader's byline chip (jade pill, caps), one per author. */}
+                        {/* The reader's byline chip (jade pill, caps), one per author,
+                            linking to their spot on /contributors — the same anchor the
+                            reader's chips use (2026-12-02). */}
                         {e.authors.length > 0 && (
                           <p className="fg-chips">
-                            {e.authors.map((a) => <span key={a} className="fg-chip">{a}</span>)}
+                            {e.authors.map((a) => (
+                              <a key={a} className="fg-chip" href={`/contributors/#${a.toLowerCase()}`}
+                                 tabIndex={isOpen ? 0 : -1}>{a}</a>
+                            ))}
                           </p>
                         )}
                         <div dangerouslySetInnerHTML={{ __html: e.html }} />

@@ -28,4 +28,7 @@ export const profile: Profile = {
   remarkListHref: '/', // the list is the published site's home page (was the blog's /field-guide)
   graphSource: 'static',
   fullText: false,
+  // The seventh (2026-12-02). Its reason: only the published site HAS a contributors
+  // page, so only here can a byline chip go to its author.
+  contributorsHref: '/contributors/',
 }

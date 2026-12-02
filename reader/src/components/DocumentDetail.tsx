@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { profile } from '../profile'
 import { readReadable } from '../api'
 import { renderMarkdown } from '../markdown'
+import { ContributorChip } from './ContributorChip'
 import type { Author } from '../readModel'
 import type { Readable, ReadNode } from '../types'
 
@@ -112,7 +113,7 @@ export function DocumentDetail({ doc, authors, concepts, onOpen, linkLabel, onCi
           "Allegra" (Allegra, 2026-12-01). A NAME, not a role. */}
       {summaries.map((s, i) => (
         <section key={i} className="doc-detail-summary">
-          <span className="chip curator-summary">{s.author ?? 'Unknown'}</span>
+          <ContributorChip handle={s.author} className="curator-summary" />
           <div className="md-body">{renderMarkdown(s.text, linkLabel, onCite)}</div>
         </section>
       ))}

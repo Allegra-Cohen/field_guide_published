@@ -12,12 +12,17 @@
 //      way from the blog's headshots.
 //   3. Save as public/contributors/<firstname>.png and <firstname>_silly.png. A
 //      re-drawn picture gets a NEW filename, or browsers keep showing the cached one.
-//   4. Add an entry below: name, a role line if any, where the name links (their own page for now; their
+//   4. Add an entry below: name, their guide handle (so their chips in the reader
+//      land on them here), a role line if any, where the name links (their own page for now; their
 //      spotlight interview later), and the two pictures. Order here = order on the page.
 //   No hover version? Leave out `pictureHover` and the picture just sits still.
 
 export type Contributor = {
   name: string;
+  /** Their `users.handle` in the guide — the name on their byline and summary chips
+   *  in the reader. Lowercased, it is the anchor here (`/contributors/#allegra`) that
+   *  those chips link to (reader/src/components/ContributorChip.tsx). */
+  handle: string;
   /** A line under the name, e.g. "Editor". Optional. */
   role?: string;
   href: string;
@@ -28,6 +33,7 @@ export type Contributor = {
 export const CONTRIBUTORS: Contributor[] = [
   {
     name: "Allegra A. Beal Cohen",
+    handle: "Allegra",
     role: "Editor",
     href: "https://www.seewhatuthink.com/about",
     // Cropped from the blog's headshot.png / headshot_silly.png (to both drawings'

@@ -13,6 +13,7 @@ import SideCard from './SideCard'
 import TextPrioritized from './TextPrioritized'
 import RemarkList from './RemarkList'
 import { GuideLogo } from './GuideLogo'
+import { ContributorChip } from './ContributorChip'
 import { DrivableDrawing } from './DrivableDrawing'
 import gumdropUrl from '../assets/gumdrop_red.png'
 import type { ReadArtifact, ReadGraph } from '../types'
@@ -662,7 +663,7 @@ function ArtifactDetail({ artifact, onOpen, onCite, linkLabel, inlineCard, inlin
           literal 'curator'; the row is now renamed and every lookup goes through
           `graph.db.CURATOR_HANDLE`, so the data carries the real name. */}
       {artifact.author && (
-        <p className="byline"><span className="chip curator-byline">{artifact.author}</span></p>
+        <p className="byline"><ContributorChip handle={artifact.author} className="curator-byline" /></p>
       )}
       {/* The blocks, with the card planted after one of them. `renderMarkdown` returns
           ONE NODE PER BLOCK, in order, which is what makes this a splice rather than a

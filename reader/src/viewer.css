@@ -488,6 +488,11 @@
   padding: 2px 8px; font-size: var(--text-badge); text-transform: uppercase;
   letter-spacing: var(--track-caps);
 }
+/* The same chip as a link to the contributors page (ContributorChip.tsx, published
+   build only). Identical at rest — no link colour, no underline — and turning the
+   prose links' hover purple (.tp-prose .md-link:hover) when pointed at. */
+a.chip.chip-link, a.chip.chip-link:visited { color: #000; text-decoration: none; }
+a.chip.chip-link:hover { color: #7346cf; }
 /* The gap under the attribution chip, on the CONTAINER rather than on a paragraph: the
    summary is markdown now, so its first block may be a heading or a list and `p` no
    longer names the thing that sits under the chip. Size and leading come from `.md-body`
