@@ -19,8 +19,8 @@ export default function AboutPage() {
           padding makes up the difference rather than the sidebar's column changing.
           Then cut by a third, then halved again (Allegra, 2026-12-01): the full blog
           margin looked too wide next to this sidebar. */}
-      <main className="py-8 px-6 lg:py-16 lg:pr-12 lg:pl-[calc((25vw-var(--left-col)+1.5rem)*1/3)]">
-        <h1 style={{ fontFamily: "var(--font-lato)", marginTop: "clamp(0.5rem, 1.5vw, 2rem)" }}
+      <main className="py-8 px-6 lg:py-12 lg:pr-12 lg:pl-[calc((25vw-var(--left-col)+1.5rem)*1/3)]">
+        <h1 style={{ fontFamily: "var(--font-arvo)", marginTop: "clamp(0.5rem, 1.5vw, 2rem)" }}
             className="text-4xl font-bold mb-8">
           Welcome to the Guide!
         </h1>

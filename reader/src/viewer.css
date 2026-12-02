@@ -492,7 +492,7 @@
    build only). Identical at rest — no link colour, no underline — and turning the
    prose links' hover purple (.tp-prose .md-link:hover) when pointed at. */
 a.chip.chip-link, a.chip.chip-link:visited { color: #000; text-decoration: none; }
-a.chip.chip-link:hover { color: #7346cf; }
+a.chip.chip-link:hover { color: #6e00b2; }
 /* The gap under the attribution chip, on the CONTAINER rather than on a paragraph: the
    summary is markdown now, so its first block may be a heading or a list and `p` no
    longer names the thing that sits under the chip. Size and leading come from `.md-body`
@@ -609,7 +609,7 @@ a.chip.chip-link:hover { color: #7346cf; }
    expand instead of the floating margin note, same as the blog. */
 .margin-note-mobile {
   display: block; border-radius: 6px; padding: 8px 12px; margin: 4px 0;
-  font-family: 'Lato', var(--font-sans); font-size: var(--text-base); font-weight: 400;
+  font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; /* Garamond, like the text (2026-12-02) */ font-size: var(--text-base); font-weight: 400;
 }
 @media (min-width: 1024px) { .margin-note-mobile { display: none; } }
 
@@ -621,7 +621,7 @@ a.chip.chip-link:hover { color: #7346cf; }
      The blog sets this inline as var(--font-lato) (its Next.js font var, which
      doesn't exist here); it should have become the family itself, 'Lato', not the
      app's own chrome font. */
-  font-family: 'Lato', var(--font-sans); font-size: var(--text-base); font-weight: 400;
+  font-family: 'EB Garamond', Garamond, 'Times New Roman', serif; /* Garamond, like the text (2026-12-02) */ font-size: var(--text-base); font-weight: 400;
 }
 @media (min-width: 1024px) { .margin-note-float { display: block; } }
 
@@ -751,7 +751,9 @@ a.chip.chip-link:hover { color: #7346cf; }
   /* Type scales with the drawing, so a shrunk diagram is the same picture smaller
      rather than the same text in smaller boxes. --tp-scale is written inline from
      TextPrioritized.tsx; the `1` fallback is for the measuring layer's own reset. */
-  font-size: calc(var(--text-xs) * var(--tp-scale, 1));
+  /* 13px, up from --text-xs (11px) with the reading text (Allegra, 2026-12-02). A
+     taller label is measured like any other, so the boxes make room for it. */
+  font-size: calc(13px * var(--tp-scale, 1));
   background: none; border: none; padding: 0; text-align: left; color: inherit;
   cursor: pointer; line-height: 1.15; margin-bottom: var(--tp-label-gap);
   /* "Gradual Disempowerment" is wider than a box and used to run off the edge and get
@@ -793,6 +795,11 @@ a.chip.chip-link:hover { color: #7346cf; }
    `align-items: stretch` is what lets the strip centre its dots against the full
    height of the boxes beside it. */
 .tp-outer-inner { display: flex; gap: var(--tp-gap); align-items: stretch; }
+/* Too many of the outer box's own dots for the strip: they go in full-width rows
+   UNDER the inner boxes (diagramPack.ts `outerGeom`, belowRows), starting at the left
+   like the inner boxes do. */
+.tp-outer-inner.tp-dots-below { flex-direction: column; }
+.tp-dots.tp-below { justify-content: flex-start; margin-top: 0; }
 /* Tracks written inline (TextPrioritized.tsx): inner boxes are square and all one
    size, slightly smaller than a top-level box because the outer box's own outline and
    padding have to come from somewhere. */
@@ -809,7 +816,10 @@ a.chip.chip-link:hover { color: #7346cf; }
 /* AN OUTER BOX'S OWN DOTS — a column down the right of the boxes inside it, centred
    top to bottom, rather than a row crushed against their bottom edge (which is where
    they landed when they were just the next block in the box). Wraps into a second
-   column if there are more than the height holds. Width is written inline. */
+   column if there are more than the height holds.
+   Width AND HEIGHT are written inline (TextPrioritized.tsx). The height is the inner
+   boxes' block (2026-12-02): without a fixed height a column has nothing to wrap
+   against — the strip just grew, and 25 dots drew as one line 25 dots tall. */
 .tp-dots.tp-strip {
   flex-direction: column; flex-wrap: wrap; align-content: center;
   justify-content: center; margin-top: 0;
@@ -862,7 +872,7 @@ a.chip.chip-link:hover { color: #7346cf; }
   font-family: 'EB Garamond', Garamond, 'Times New Roman', serif;
   font-weight: 600; font-size: 1.5rem; line-height: 1.25;
 }
-.tp-remark-row:hover .tp-remark-title { color: #7346cf; transition: color .15s ease; }
+.tp-remark-row:hover .tp-remark-title { color: #6e00b2; transition: color .15s ease; }
 
 /* =========================================================================
    Viewer.tsx's TEXT-PRIORITIZED page — the layout wired around RemarkList,
@@ -936,7 +946,17 @@ a.chip.chip-link:hover { color: #7346cf; }
   /* The blog's own body size (globals.css `body`), so a remark reads at the size a
      post does. Was clamp(1.05rem, 1.15vw, 1.25rem) — about 17–20px against the blog's
      19–27px. Headings below are multiples of it, on the blog's ratios. */
-  --tp-body: clamp(14pt, 1.2vw, 20pt);
+  /* Four points up across the range (Allegra, 2026-12-02; was clamp(14pt, 1.2vw, 20pt)). */
+  --tp-body: clamp(18pt, 1.5vw, 24pt);
+  /* The notes' own scale, NOT tied to --tp-body: the body went up two more points and
+     Allegra kept the notes where they were (2026-12-02). */
+  --tp-note: calc(clamp(16pt, 1.35vw, 22pt) * .8);
+}
+/* Margin notes and footnotes (Allegra, 2026-12-02: bigger). Were 14px (margin notes,
+   both copies) and 12px (inline footnotes) — chrome sizes, a long way under the body.
+   Now ~17px on a laptop. Scoped to .tp-prose so the curator's panels keep the UI scale. */
+.tp-prose .margin-note-float, .tp-prose .margin-note-mobile, .tp-prose .fn-note {
+  font-size: var(--tp-note);
 }
 
 /* THE GUIDE'S LOGO — top of the left (footnote) column, the way back to the remark
@@ -950,7 +970,7 @@ a.chip.chip-link:hover { color: #7346cf; }
 }
 /* The base `button` rule paints jade on hover at (0,2,1) — see text-prioritized-reader. */
 .guide-logo:hover:not(:disabled) { background: none; }
-.guide-logo:focus-visible { outline: 2px solid #7346cf; outline-offset: 4px; }
+.guide-logo:focus-visible { outline: 2px solid #6e00b2; outline-offset: 4px; }
 .guide-logo-img { position: relative; display: block; width: 100%; height: auto; }
 /* The blog's HoverBlob: hidden, fading in over 200ms under the drawing. MUCH bigger than
    the blog's 110% (asked for 2026-12-01), and wider than tall, because the logo is a tall
@@ -994,18 +1014,24 @@ a.chip.chip-link:hover { color: #7346cf; }
 /* Off by default: at full width the card belongs in the margin, and this copy must not
    also appear in the text. */
 
-/* LATO, not the body serif — the same face the blog sets its own headings in, so an
-   opened remark is headed the way /field-guides heads it. Weight 700 because the loaded
-   Lato is 400/700 (see ui/viewer/index.html); 600 was being rounded up to 700 anyway and
-   only made the rule claim a face that isn't there.
+/* ARVO, the site's heading face (fieldguidetothinking.com, 2026-12-02; was Lato, the
+   blog's). Weight 700, the loaded bold.
 
    Written as the literal family, never var(--font-sans) — that variable is the app's
-   chrome font and is NOT Lato. Getting this wrong is silent: the heading just renders in
-   the chrome font and looks deliberate. Same trap the footnote rules document. */
+   chrome font and is NOT Arvo. Getting this wrong is silent: the heading just renders
+   in the chrome font and looks deliberate. Same trap the footnote rules document.
+
+   SIZE: twice the reading text, so it is always a third bigger than the biggest heading
+   inside a remark (`.md-h1`, 1.5×), whatever the window (Allegra, 2026-12-02: the
+   title read smaller than the post's own headings). Was a separate clamp, which the
+   bigger body text overtook.
+   TOP: lined up with the site pages' titles (/guide/, /about/, /contributors/): their
+   top margin is clamp(0.5rem, 1.5vw, 2rem) under the same top padding, plus ~4px
+   measured. */
 .tp-prose .artifact-detail h2 {
-  font-family: 'Lato', var(--font-sans);
-  font-size: clamp(2.15rem, 3.4vw, 2.95rem); font-weight: 700; line-height: 1.15;
-  margin: 0 0 .75rem; text-wrap: balance;
+  font-family: 'Arvo', var(--font-sans);
+  font-size: calc(var(--tp-body) * 2); font-weight: 700; line-height: 1.15;
+  margin: calc(clamp(0.5rem, 1.5vw, 2rem) + 4px) 0 .75rem; text-wrap: balance;
 }
 .tp-prose .byline { font-family: var(--font-sans); font-size: .85rem; color: var(--ink-faint);
   margin: 0 0 1.5rem; text-transform: none; }
@@ -1077,8 +1103,8 @@ a.chip.chip-link:hover { color: #7346cf; }
    separate rule) is the blog's own accent purple, not the curator's jade
    (styles.css ~2047, ~2075) and not plain black either — asked for by name ("the See
    What U Think purple"), no underline at all, resting or hovered. */
-.tp-prose .cite-link, .tp-prose .md-link { color: #7346cf; text-decoration: none; }
-.tp-prose .cite-link:hover, .tp-prose .md-link:hover { color: #7346cf; text-decoration: none; }
+.tp-prose .cite-link, .tp-prose .md-link { color: #6e00b2; text-decoration: none; }
+.tp-prose .cite-link:hover, .tp-prose .md-link:hover { color: #6e00b2; text-decoration: none; }
 /* EXCEPT IN A FOOTNOTE: there links are the blog's sky blue (#4287f5, its post-link
    colour, which reaches footnotes there too). No underline, the guide's link rule. */
 .tp-prose .margin-note-float .cite-link, .tp-prose .margin-note-float .md-link,
@@ -1150,6 +1176,17 @@ a.chip.chip-link:hover { color: #7346cf; }
   flex: 1 1 0; width: 100%; max-width: 23rem; min-width: 0; min-height: 14rem;
   border: 1px solid var(--border-strong); background: #FFFCF7;
 }
+/* THE CARD READS LARGER THAN THE CURATOR'S UI (Allegra, 2026-12-02), next to the
+   bigger reading text. Done by re-pointing the type tokens for everything inside the
+   card, so every rule in it that says var(--text-sm) etc. steps up together and none
+   of them needs its own override. Each step is +2px (badge +1). */
+.tp-margin-col .viewer-sidecard,
+.tp-card-floating .viewer-sidecard,
+.tp-card-inline .viewer-sidecard {
+  --text-xs: 13px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px; --text-xl: 22px;
+  --text-badge: 11px;
+  font-size: var(--text-base);
+}
 .tp-card-floating .viewer-sidecard,
 .tp-card-inline .viewer-sidecard {
   flex: none; width: min(23rem, calc(100vw - 3rem)); min-width: 0;
@@ -1157,7 +1194,7 @@ a.chip.chip-link:hover { color: #7346cf; }
   border: 1px solid var(--border-strong); background: #FFFCF7;
 }
 /* The card's own header strip, in a paler shade of the blog's purple — the SAME
-   purple every link in this reading layout wears (`#7346cf`, see .tp-prose's note),
+   purple every link in this reading layout wears (`#6e00b2`, see .tp-prose's note),
    same hue and saturation, lightness raised from 54% to 90%. The base
    `.sidecard-header` rule (~line 1814) paints white; this is (0,2,0) against its
    (0,1,0), which is what lets it win. */
@@ -1220,7 +1257,7 @@ a.chip.chip-link:hover { color: #7346cf; }
 .tp-card-floating .md-link,
 .tp-card-inline .cite-link,
 .tp-card-inline .md-link {
-  color: #7346cf; text-decoration: none;
+  color: #6e00b2; text-decoration: none;
 }
 .tp-margin-col .cite-link:hover,
 .tp-card-floating .cite-link:hover,
@@ -1228,7 +1265,7 @@ a.chip.chip-link:hover { color: #7346cf; }
 .tp-card-floating .md-link:hover,
 .tp-card-inline .cite-link:hover,
 .tp-card-inline .md-link:hover {
-  color: #7346cf; text-decoration: none;
+  color: #6e00b2; text-decoration: none;
 }
 .tp-margin-col .doc-row:hover,
 .tp-card-floating .doc-row:hover,

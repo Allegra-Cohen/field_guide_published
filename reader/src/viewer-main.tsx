@@ -3,8 +3,8 @@ import ReactDOM from 'react-dom/client'
 import Viewer from './components/Viewer'
 
 // THE READING TYPE, BUNDLED — the exact faces viewer/index.html used to fetch from
-// fonts.googleapis.com, in the exact weights (EB Garamond 400/600 and 400 italic, Lato
-// 400/700) that styles.css asks for by family name.
+// fonts.googleapis.com, in the exact weights (EB Garamond 400/600 and 400 italic, Arvo
+// 400/700 — Lato until 2026-12-02) that styles.css asks for by family name.
 //
 // Self-hosted because the old <link> sent every reader's IP address to Google before a
 // word of the guide rendered, which is a heavier disclosure than anything else on the
@@ -19,8 +19,9 @@ import '@fontsource/eb-garamond/latin-400.css'
 import '@fontsource/eb-garamond/latin-400-italic.css'
 import '@fontsource/eb-garamond/latin-600.css'
 import '@fontsource/eb-garamond/latin-700.css'   // section headings (.md-h1/.md-h2), as the blog
-import '@fontsource/lato/latin-400.css'
-import '@fontsource/lato/latin-700.css'
+// Arvo: the site's heading face (Allegra, 2026-12-02; was Lato), as in app/layout.tsx.
+import '@fontsource/arvo/latin-400.css'
+import '@fontsource/arvo/latin-700.css'
 
 import './styles.css'
 // Viewer-exclusive CSS, split out of styles.css so the curator build (main.tsx)

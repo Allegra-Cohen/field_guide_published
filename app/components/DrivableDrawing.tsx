@@ -44,7 +44,7 @@ function DriveHint({ visible, color }: { visible: boolean; color: string }) {
         opacity: visible ? 1 : 0,
         transition: 'opacity 0.3s',
         pointerEvents: 'none',
-        fontFamily: 'var(--font-lato), sans-serif',
+        fontFamily: 'var(--font-arvo), sans-serif',
         fontSize: '0.6875rem',
         lineHeight: 1,
         whiteSpace: 'nowrap',

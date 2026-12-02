@@ -14,7 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ? Object.keys(JSON.parse(fs.readFileSync(slugsFile, "utf8")))
     : [];
   return [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/guide/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/about/`, changeFrequency: "monthly", priority: 0.5 },
     ...names.map((n) => ({ url: `${SITE_URL}/read/${n}/`, changeFrequency: "monthly" as const, priority: 0.8 })),
   ];

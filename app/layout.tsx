@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
-import { Lato, EB_Garamond } from "next/font/google";
+import { Arvo, EB_Garamond } from "next/font/google";
 import "./globals.css";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 
-// The blog's two faces. next/font downloads them AT BUILD and serves them from this
+// The site's two faces. next/font downloads them AT BUILD and serves them from this
 // site, so a page load makes no request to Google.
-const lato = Lato({
+// ARVO for headings, labels and buttons (Allegra, 2026-12-02; was the blog's Lato),
+// EB GARAMOND for reading text and post titles. Arvo has 400 and 700; anything asking
+// for 900 gets 700. The reader (reader/) bundles the same two from @fontsource.
+const arvo = Arvo({
   subsets: ["latin"],
-  weight: ["400", "700", "900"],
-  variable: "--font-lato",
+  weight: ["400", "700"],
+  variable: "--font-arvo",
 });
 
 const garamond = EB_Garamond({
@@ -40,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${lato.variable} ${garamond.variable} h-full antialiased`}>
+    <html lang="en" className={`${arvo.variable} ${garamond.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

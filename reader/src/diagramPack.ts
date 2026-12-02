@@ -116,9 +116,23 @@ export interface OuterGeom {
   childCols: number
   /** One inner box's side. Square, always. */
   childCell: number
-  /** The outer box's OWN dots, as a column down the right. 0 when it has none. */
+  /** The outer box's OWN dots, as a column down the right. 0 when it has none, or
+   *  when they go underneath instead (`belowRows`). */
   stripW: number
+  /** Rows of the outer box's own dots UNDER the boxes inside it, full width. 0 when
+   *  they fit in the strip (or there are none). */
+  belowRows: number
   innerW: number
+}
+
+/** How many dots fit across a given width. */
+const perRowIn = (width: number) =>
+  Math.max(1, Math.floor((width + GEO.dotGap) / (GEO.dot + GEO.dotGap)))
+
+/** The height of the inner boxes' block — and so of the dot strip beside it. */
+export const childBlockH =(n: number, childCols: number, childCell: number) => {
+  const rows = Math.ceil(n / childCols)
+  return rows * childCell + (rows - 1) * GEO.gap
 }
 
 /** Columns an outer box covers: one per column of boxes inside it, plus one for its
@@ -139,26 +153,47 @@ export function outerSpan(nChildren: number, hasDots: boolean, cols: number): nu
  *
  *  `preferredChild` is the full cell size to try to keep (null for a box nested
  *  inside another outer box, which has no full-size reference to preserve and just
- *  divides its room evenly). */
+ *  divides its room evenly).
+ *
+ *  TOO MANY DOTS FOR THE STRIP → THEY GO UNDERNEATH (Allegra, 2026-12-02, "option A").
+ *  The strip is only as tall as the boxes beside it. A parent concept with ~25
+ *  documents of its own drew them as one dot-wide line far past its box, and the
+ *  diagram's fit-to-height then shrank the whole drawing to fit that line. Now, when
+ *  the strip can't hold them, there is no strip: the inner boxes keep their size and
+ *  the dots wrap in full-width rows below them, counted into the box's height. */
 export function outerGeom(
-  nChildren: number, hasDots: boolean, boxW: number, maxChildCols: number,
+  nChildren: number, dots: number, boxW: number, maxChildCols: number,
   preferredChild: number | null,
 ): OuterGeom {
-  const forStrip = hasDots ? 1 : 0
   const childCols = Math.max(1, Math.min(nChildren, maxChildCols))
   const innerW = innerOf(boxW)
-  // One gap between each pair of inner boxes, plus one more before the strip.
-  const gaps = (childCols - 1 + forStrip) * GEO.gap
 
-  if (preferredChild !== null) {
-    const left = innerW - childCols * preferredChild - gaps
-    if (hasDots ? left >= GEO.minStrip : left >= 0) {
-      return { childCols, childCell: preferredChild, stripW: hasDots ? left : 0, innerW }
+  const divide = (withStrip: boolean) => {
+    const forStrip = withStrip ? 1 : 0
+    // One gap between each pair of inner boxes, plus one more before the strip.
+    const gaps = (childCols - 1 + forStrip) * GEO.gap
+    if (preferredChild !== null) {
+      const left = innerW - childCols * preferredChild - gaps
+      if (withStrip ? left >= GEO.minStrip : left >= 0)
+        return { childCell: preferredChild, stripW: withStrip ? left : 0 }
     }
+    const size = (innerW - gaps) / (childCols + forStrip)
+    return { childCell: size, stripW: withStrip ? size : 0 }
   }
-  const units = childCols + forStrip
-  const size = (innerW - gaps) / units
-  return { childCols, childCell: size, stripW: hasDots ? size : 0, innerW }
+
+  if (dots === 0) return { childCols, ...divide(false), belowRows: 0, innerW }
+  const strip = divide(true)
+  const stripRows = Math.floor(
+    (childBlockH(nChildren, childCols, strip.childCell) + GEO.dotGap) / (GEO.dot + GEO.dotGap))
+  // ONE column, not as many as the strip's width holds: a strip that wrapped into a
+  // second column drew a full line plus a couple of stragglers, which reads as a
+  // mistake. More than one column's worth goes underneath instead.
+  if (stripRows >= dots)
+    return { childCols, ...strip, belowRows: 0, innerW }
+  return {
+    childCols, ...divide(false),
+    belowRows: Math.ceil(dots / perRowIn(innerW)), innerW,
+  }
 }
 
 /** An outer box's own height in grid rows, from its real pixel height. Rounded up,
@@ -166,9 +201,10 @@ export function outerGeom(
 export function outerRows(
   g: OuterGeom, nChildren: number, labelH: number, cell: number,
 ): number {
-  const childRows = Math.ceil(nChildren / g.childCols)
+  const below = g.belowRows > 0
+    ? GEO.gap + g.belowRows * GEO.dot + (g.belowRows - 1) * GEO.dotGap : 0
   const height = 2 * GEO.border + 2 * GEO.pad + labelH + GEO.labelGap
-    + childRows * g.childCell + (childRows - 1) * GEO.gap
+    + childBlockH(nChildren, g.childCols, g.childCell) + below
   return Math.max(1, Math.ceil((height + GEO.gap) / (cell + GEO.gap)))
 }
 

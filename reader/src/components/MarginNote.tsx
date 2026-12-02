@@ -56,7 +56,7 @@ function Leaf({ color, size }: { color: string; size: number }) {
 
 // Footnote colors match leaf order: purple, green, red
 const FOOTNOTE_COLORS = [
-  { color: '#7346cf', bg: 'rgba(115, 70, 207, 0.05)' },  // purple
+  { color: '#6e00b2', bg: 'rgba(110, 0, 178, 0.05)' },  // purple
   { color: '#4b830d', bg: 'rgba(75, 131, 13, 0.05)' },   // green
   { color: '#a53f2a', bg: 'rgba(165, 63, 42, 0.05)' },   // red
 ]

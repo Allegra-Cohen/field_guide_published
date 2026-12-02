@@ -9,10 +9,10 @@ import { HoverBlob } from "./HoverBlob";
 // PHONES (<1024px) take the blog's approach (its LeftMargin.tsx): the drawings go, the
 // logo stays, and a text menu stands in for the icons.
 //
-// The blob colours are the blog's: the home eye's blue and `--accent-secondary`.
+// The blob colours: the blog's eye blue, and the mask's purple (`--guide-purple`).
 
 const BLUE = "#4287f5";
-const PURPLE = "#7346cf";
+const PURPLE = "#6e00b2"; // --guide-purple, the mask's own (was the blog's #7346cf)
 const GOLD = "#fca20a"; // the logo's own orange-gold (--guide-gold)
 
 // The mouse's blob covers the whole drawing, tail included, rather than sitting
@@ -22,15 +22,20 @@ const MOUSE_BLOB = { top: "-10%", left: "-8%", width: "116%", height: "125%" } a
 const FACE_BLOB = { top: "-15%", left: "-35%", width: "170%", height: "130%" } as const;
 // Both labels sit directly UNDER their drawing and are always shown, not just on hover
 // (Allegra, 2026-12-02; the mouse's used to sit to its right, both hover-only).
+// In the site's heading face (Arvo, through --font-arvo; Allegra, 2026-12-02), not
+// HoverBlob's default Garamond.
 const LABEL_BELOW = {
   top: "100%", left: "50%", right: "auto", transform: "translateX(-50%)", marginTop: "0.6rem",
+  fontFamily: "var(--font-arvo), serif",
 } as const;
 
 function Logo() {
-  // Always a link, home included: the gold blob says it's clickable (Allegra, 2026-12-01).
+  // Always a link, the guide's own page included: the gold blob says it's clickable
+  // (Allegra, 2026-12-01). Goes to /guide/, labelled "guide" — NOT to the splash page
+  // at /, which nothing in the sidebar links to (Allegra, 2026-12-02).
   return (
-    <Link href="/" className="fg-sidebar-item fg-logo-link" aria-label="Field Guide to Thinking for Ourselves: home">
-      <HoverBlob color={GOLD} blobIndex={2} label="home" labelStyle={LABEL_BELOW} labelAlways>
+    <Link href="/guide/" className="fg-sidebar-item fg-logo-link" aria-label="Field Guide to Thinking for Ourselves: the guide">
+      <HoverBlob color={GOLD} blobIndex={2} label="guide" labelStyle={LABEL_BELOW} labelAlways>
         {/* `relative` puts the drawing ABOVE the blob (an absolutely positioned SVG
             otherwise paints over a static image), so the gold sits behind the face. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -45,13 +50,13 @@ export function Sidebar() {
     <>
       {/* Phone: logo + text menu */}
       <div className="flex lg:hidden items-center gap-3 px-4 pt-4 pb-2">
-        <Link href="/" className="block" style={{ width: "2.5rem" }}>
+        <Link href="/guide/" className="block" style={{ width: "2.5rem" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/drawings/guide_logo.png" alt="Field Guide to Thinking for Ourselves" className="w-full h-auto" />
         </Link>
         <nav
           className="ml-auto flex flex-wrap justify-end gap-x-4 gap-y-1"
-          style={{ fontFamily: "var(--font-lato)", fontSize: "0.85rem", fontWeight: 700 }}
+          style={{ fontFamily: "var(--font-arvo)", fontSize: "0.85rem", fontWeight: 700 }}
         >
           <Link href="/about/" className="hover:text-accent transition-colors">about</Link>
           <Link href="/contributors/" className="hover:text-accent transition-colors">contributors</Link>

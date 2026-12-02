@@ -25,7 +25,9 @@ export const profile: Profile = {
   // OG tag) should read it from here.
   title: 'Field Guide to Thinking For Ourselves',
   curatorHref: null,
-  remarkListHref: '/', // the list is the published site's home page (was the blog's /field-guide)
+  // The list is the published site's /guide/ (was the site's `/` until the splash page
+  // took it, 2026-12-02; before that the blog's /field-guide).
+  remarkListHref: '/guide/',
   graphSource: 'static',
   fullText: false,
   // The seventh (2026-12-02). Its reason: only the published site HAS a contributors

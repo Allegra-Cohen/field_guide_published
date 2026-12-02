@@ -13,8 +13,8 @@ export default function ContributorsPage() {
       <Sidebar />
       {/* The SAME frame as /about: its top and left padding, so the heading sits in the
           same place on both pages. The pictures are indented further (globals.css). */}
-      <main className="py-8 px-6 lg:py-16 lg:pr-12 lg:pl-[calc((25vw-var(--left-col)+1.5rem)*1/3)]">
-        <h1 style={{ fontFamily: "var(--font-lato)", marginTop: "clamp(0.5rem, 1.5vw, 2rem)" }}
+      <main className="py-8 px-6 lg:py-12 lg:pr-12 lg:pl-[calc((25vw-var(--left-col)+1.5rem)*1/3)]">
+        <h1 style={{ fontFamily: "var(--font-arvo)", marginTop: "clamp(0.5rem, 1.5vw, 2rem)" }}
             className="text-4xl font-bold mb-8">
           Contributors
         </h1>

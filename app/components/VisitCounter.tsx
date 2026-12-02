@@ -13,7 +13,9 @@ const SITE_CODE = "seewhatuthink";
  * Control, one script per document. GoatCounter sets no cookie and stores no IP or
  * User-Agent.
  *
- * Mounted on the home page only (Allegra, 2026-12-01).
+ * Mounted on the splash page (`/`) and the guide (`/guide/`) only (Allegra,
+ * 2026-12-01; the guide moved to /guide/ 2026-12-02), so the dashboard shows how many
+ * click through from one to the other.
  *
  * ONE CHANGE FROM THE BLOG: the path is recorded WITH THE HOST
  * (`fieldguidetothinking.com/`), because this account also counts the blog, and a

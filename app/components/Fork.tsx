@@ -1,66 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Category, FieldGuideEntry } from "@/lib/field-guide";
 import { handLine } from "@/lib/handLine";
 import { OpenIcon } from "./OpenIcon";
-import { ART_H, ART_W, BRANCH_ENDS, BRANCH_JOINS, COLUMNS, FORK_W, JOIN_Y, TRUNK } from "@/lib/forkGeometry";
+import { ART_H, ART_W, BRANCH_ENDS, BRANCH_JOINS, FORK_ACROSS, JOIN_Y, LANES, TRUNK } from "@/lib/forkGeometry";
 
 // THE FORK: the remark list as a tree, desktop only (≥1024px; phones keep the list).
 // Allegra's mockups, 2026-12-01; plan in field_guide/development/FORK_LIST_PLAN.md.
 //
-// A TREE: the handle is the TRUNK, running DOWN off the bottom of the page; the three
-// tines are BRANCHES running UP off the top. The drawing is splash_fork.png TRANSPOSED
-// (so the top tine, information, lands on the LEFT), FLIPPED top-to-bottom, and
-// TRIMMED TO THE COLOURED KNOT (the horizontal file's x 925–1249). Every line outside
-// the knot is drawn (lib/handLine.ts), so there's no seam on a curve.
-// File: public/drawings/splash_fork_knot.png, 1031×325.
+// ON ITS SIDE, LIKE A TIMELINE (Allegra, 2026-12-02): the same tree as before (the
+// wide-spread tines, the coloured knot) turned a quarter clockwise. The handle runs LEFT
+// off the page, behind the sidebar's drawings; the three tines run RIGHT off the page.
+// The knot drawing is splash_fork_knot.png turned (splash_fork_knot_h.png, 325×1031);
+// every line outside the knot is drawn (lib/handLine.ts), so there's no seam on a curve.
+// All the geometry is still measured on the UPRIGHT drawing (lib/forkGeometry.ts); one
+// SVG transform (ROTATE below) lays the drawn lines on their side to match.
 //
-// THE BRANCHES SPREAD to three even columns across the whole fork box (which spans the
-// main and right columns of the page): each drawn line leaves the knot at the drawing's
-// own angle, SWERVES out to its column, then runs straight up. The knot sits under the
-// MIDDLE column, so that branch goes nearly straight up. Every branch's label and posts
-// sit to the RIGHT of its line, in a third of the width. Foundation sits right of the
-// trunk, just under the knot.
+// THE TINES SPREAD to three lanes down the fork box: each drawn line leaves the knot at
+// the drawing's own angle, SWERVES out to its lane, then runs straight right. The knot
+// sits on the MIDDLE lane, so that tine goes nearly straight. Every branch's label and
+// posts sit UNDER its tine (upright, they were to its right: a quarter turn clockwise
+// takes "right of" to "below"), starting where the swerve ends. Foundation sits under
+// the handle, left of the knot.
+//
+// WHY NOT just rotate the old layout with CSS: the words would turn too. Only the
+// drawing turns; the text is placed from the turned geometry and stays level.
 //
 // A POST: bold title with a coloured rule down its left, then the open icon. Clicking
 // the TITLE slides its note open underneath (tinted paler than its rule); the posts
 // below it move down. One note open at a time. The ICON (and "Read" in the note) is the
 // link into the guide — the title can't be both.
 
-// GEOMETRY: lib/forkGeometry.ts (shared with the heading's coloured letters).
-const pctFork = (u: number) => `${(u / FORK_W) * 100}%`; // a fork-box x, as %
-const ART_LEFT = COLUMNS[1] - BRANCH_ENDS[1].x; // the knot under the middle column
-// HOW TALL EACH BRANCH'S CURVE IS: 500 units, all three. A curve that only ever eases
-// toward vertical (as the drawing's tines do) needs ~800 to reach the outer columns,
-// which was too tall (Allegra, 2026-12-01), so this one swings out a little first.
+// GEOMETRY: lib/forkGeometry.ts. On the page, one unit is `--fu` px (the fork box's
+// height over FORK_ACROSS, set in globals.css), and the knot's left edge is `--knot-x`.
+const u = (n: number) => `calc(${n.toFixed(1)} * var(--fu))`;
+const ART_TOP = LANES[1] - BRANCH_ENDS[1].x; // the knot on the middle lane
+// HOW LONG EACH TINE'S CURVE IS: 500 units, all three. A curve that only ever eases
+// toward straight (as the drawing's tines do) needs ~800 to reach the outer lanes,
+// which was too long (Allegra, 2026-12-01), so this one swings out a little first.
 const SWERVE_OVER = 500;
 
-// handLine draws HORIZONTAL lines; `TRANSPOSE` swaps x and y to stand them up. So
-// below, handLine's x is the distance down the page and its y is across.
-const TRANSPOSE = "matrix(0 1 1 0 0 0)";
+// handLine draws a line along x, wobbling in y. Upright, a TRANSPOSE stood the lines up;
+// on its side, `ROTATE` maps handLine's (along, across) to the turned drawing's
+// (ART_H − along, across): "up" off the upright drawing becomes "right", "down" becomes
+// "left", and across stays across (now down the page).
+const ROTATE = `matrix(-1 0 0 1 ${ART_H} 0)`;
 const REACH = 20000; // far enough to leave any page; the page grid clips it
-const UP_PATHS = BRANCH_ENDS.map((b, i) => handLine({
+const TINE_PATHS = BRANCH_ENDS.map((b, i) => handLine({
   x0: JOIN_Y, y: BRANCH_JOINS[i], thickness: b.t, dir: -1, length: REACH, seed: 21 + 10 * i,
-  swerve: { dx: COLUMNS[i] - ART_LEFT - BRANCH_JOINS[i], slope: b.slope, over: SWERVE_OVER },
+  swerve: { dx: LANES[i] - ART_TOP - BRANCH_JOINS[i], slope: b.slope, over: SWERVE_OVER },
 }));
-const DOWN_PATH = handLine({
+const HANDLE_PATH = handLine({
   x0: ART_H - 3, y: TRUNK.x, thickness: TRUNK.t, dir: 1, length: REACH, seed: 11,
   swerve: { dx: -12, slope: TRUNK.slope, over: 120 },
 });
 
-const GAP = "0.9em"; // between a line and the words beside it
+const GAP = "0.5em"; // between a line and the words under it
 
-// The three branches: in their columns at the top of the fork box (absolute, over the
-// room reserved for them). Foundation: IN THE PAGE'S FLOW under the knot, beside the
-// trunk, so opening its notes makes the page longer — positioned absolutely it could
-// grow past the page's clipped bottom edge, where nobody could scroll to it.
+// The three branches: under their tines, from where the swerve ends to the box's right
+// edge (absolute, in their lanes). Foundation: IN THE PAGE'S FLOW under the handle, so
+// opening its notes makes the page longer — positioned absolutely it could grow past
+// the page's clipped bottom edge, where nobody could scroll to it.
+const BRANCH_LEFT = `calc(var(--knot-x) + ${u(ART_H + SWERVE_OVER - JOIN_Y)} + 1em)`;
+const under = (lane: number, t: number) => `calc(${u(lane + t * 0.75)} + ${GAP})`;
 const PLACE: Record<Category, React.CSSProperties> = {
-  information: { left: `calc(${pctFork(COLUMNS[0])} + ${GAP})`, top: 0 },
-  coordination: { left: `calc(${pctFork(COLUMNS[1])} + ${GAP})`, top: 0 },
-  "human-condition": { left: `calc(${pctFork(COLUMNS[2])} + ${GAP})`, top: 0 },
-  foundational: { position: "relative", marginLeft: `calc(${pctFork(ART_LEFT + TRUNK.x)} + ${GAP})`,
-    marginTop: "0.6em", width: "max-content", maxWidth: "none" },
+  information: { left: BRANCH_LEFT, top: under(LANES[0], BRANCH_ENDS[0].t) },
+  coordination: { left: BRANCH_LEFT, top: under(LANES[1], BRANCH_ENDS[1].t) },
+  "human-condition": { left: BRANCH_LEFT, top: under(LANES[2], BRANCH_ENDS[2].t) },
+  foundational: { position: "relative", marginTop: under(ART_TOP + TRUNK.x, TRUNK.t),
+    maxWidth: "calc(var(--knot-x) - 1.5em)" },
 };
 // Each branch's name, and the line that slides open under it when it's clicked — the
 // same dropdown as a post's note (Allegra's words, 2026-12-01).
@@ -70,24 +79,6 @@ const LABELS: Record<Category, { name: string; about: string }> = {
   "human-condition": { name: "Human condition", about: "How we relate to ourselves and others." },
   foundational: { name: "Foundation", about: "Vocabulary, theory and the foundations of cognition." },
 };
-
-// THE "MORE BELOW" ARROW (Allegra, 2026-12-01): a hand-drawn purple arrow pointing
-// down, on the left at the knot's height, shown only while Foundation runs past the
-// bottom of the window — so people know to scroll. Clicking it scrolls Foundation into
-// view. Placed in the drawing's box (so `top: 50%` is the knot's height); its `left` is
-// a fork-box x (ARROW_X) converted to the drawing's box.
-const ARROW_X = 0.08 * FORK_W;
-const ARROW_LEFT = `${((ARROW_X - ART_LEFT) / ART_W) * 100}%`;
-
-function DownArrow() {
-  // Slightly wavering shaft and an uneven head, so it reads as drawn, not ruled.
-  return (
-    <svg viewBox="0 0 40 100" className="fg-more-svg" aria-hidden="true" focusable="false">
-      <path d="M21 4 C 17 26, 24 48, 19 70 S 20 84, 20 92" />
-      <path d="M8 76 C 13 82, 17 88, 20 94 C 24 87, 28 81, 33 74" />
-    </svg>
-  );
-}
 
 // The Guide's palette (app/palette.css), cycled by the post's place in the whole guide
 // (oldest first) — the same cycle as the phone list's `.fg-remark:nth-child`, so a post
@@ -99,38 +90,16 @@ export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (key: string) => setOpen((o) => (o === key ? null : key));
 
-  // Is Foundation cut off by the bottom of the window? Re-checked on scroll, resize, and
-  // whenever Foundation changes size (a note sliding open or shut).
-  const foundationRef = useRef<HTMLDivElement>(null);
-  const [cutOff, setCutOff] = useState(false);
-  useEffect(() => {
-    const el = foundationRef.current;
-    if (!el) return;
-    const check = () => setCutOff(el.getBoundingClientRect().bottom > window.innerHeight + 4);
-    const frame = requestAnimationFrame(check);
-    const sizes = new ResizeObserver(check);
-    sizes.observe(el);
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      cancelAnimationFrame(frame);
-      sizes.disconnect();
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, []);
   const colour = new Map(entries.map((e, i) => [e.slug, RULES[i % RULES.length]]));
   const byBranch = (c: Category) => entries.filter((e) => e.category === c);
-  // Room ABOVE the drawing for the longest of the three branches (label + posts, one
-  // line each) plus the swerve. Foundation, below, is in the flow and takes its own room.
-  const tineMax = Math.max(...(["information", "coordination", "human-condition"] as Category[])
-    .map((c) => byBranch(c).length));
+  // Room under the BOTTOM tine for its label and posts (one line each), so they never
+  // hang past the box. Foundation is in the flow and takes its own room.
+  const lastLane = byBranch("human-condition").length;
 
   const branch = (c: Category) => {
     const posts = byBranch(c);
     return (
-      <div key={c} className="fg-fork-branch" style={PLACE[c]}
-           ref={c === "foundational" ? foundationRef : undefined}>
+      <div key={c} className="fg-fork-branch" data-branch={c} style={PLACE[c]}>
         {/* The branch name opens its description, the same way a title opens its note.
             Shares the one `open` slot (key "branch:<category>"), so one thing is open at
             a time across the whole fork. */}
@@ -158,22 +127,36 @@ export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
                   <div className="fg-fork-row">
                     {/* A span acting as a button, not a <button>: a button is an inline
                         BLOCK, so a wrapped title filled the width and pushed the icon to
-                        the far edge. As inline text, the icon follows the last word. */}
-                    <span role="button" tabIndex={0} className="fg-fork-title" aria-expanded={isOpen}
-                          title={e.title} onClick={() => setOpen(isOpen ? null : e.slug)}
-                          onKeyDown={(ev) => {
-                            if (ev.key === "Enter" || ev.key === " ") {
-                              ev.preventDefault();
-                              setOpen(isOpen ? null : e.slug);
-                            }
-                          }}>
-                      {e.short}
-                    </span>
-                    {e.href && (
-                      <a className="fg-fork-open" href={e.href} aria-label={`Read ${e.title}`}>
-                        <OpenIcon />
-                      </a>
-                    )}
+                        the far edge. As inline text, the icon follows the last word.
+                        THE LAST WORD AND THE ICON NEVER PART (2026-12-02): a wrapping
+                        title used to leave the icon alone on its own line. The last word
+                        is a second, hidden copy of the button inside a no-wrap span with
+                        the icon; the first span carries the whole title for screen
+                        readers (aria-label) and the keyboard. */}
+                    {(() => {
+                      const cut = e.short.lastIndexOf(" ");
+                      const head = cut < 0 ? "" : e.short.slice(0, cut + 1);
+                      const last = cut < 0 ? e.short : e.short.slice(cut + 1);
+                      const press = () => setOpen(isOpen ? null : e.slug);
+                      return (<>
+                        <span role="button" tabIndex={0} className="fg-fork-title" aria-expanded={isOpen}
+                              aria-label={e.short} title={e.title} onClick={press}
+                              onKeyDown={(ev) => {
+                                if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); press(); }
+                              }}>
+                          {head}
+                        </span>
+                        <span className="fg-fork-tail">
+                          <span className="fg-fork-title" aria-hidden="true" aria-expanded={isOpen}
+                                title={e.title} onClick={press}>{last}</span>
+                          {e.href && (
+                            <a className="fg-fork-open" href={e.href} aria-label={`Read ${e.title}`}>
+                              <OpenIcon />
+                            </a>
+                          )}
+                        </span>
+                      </>);
+                    })()}
                   </div>
                   {/* Always in the DOM; the grid row animates 0fr → 1fr, which is what
                       makes it SLIDE rather than pop. */}
@@ -211,34 +194,27 @@ export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
 
   return (
     <div className="fg-fork" style={{
-      "--tines-h": `calc(${tineMax + 1} * var(--fork-line) + 1em)`,
-      // The swerve's height as a % of the fork box's WIDTH — which is what a CSS margin
-      // percentage is measured against, so it scales with the drawing.
-      "--swerve": pctFork(SWERVE_OVER - JOIN_Y),
-      paddingBottom: "3em",
+      "--fork-across": FORK_ACROSS,
+      // At least the box's own height; more if the bottom tine has many posts.
+      minHeight: `max(var(--fork-h), calc(${u(LANES[2] + BRANCH_ENDS[2].t)} + ${lastLane + 1} * var(--fork-line) + 2em))`,
     } as React.CSSProperties}>
+      <div className="fg-fork-art" style={{
+        top: u(ART_TOP), width: u(ART_H), height: u(ART_W),
+      }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/drawings/splash_fork_knot_h.png" alt="" className="fg-fork-img" />
+        {/* The drawn lines, in the turned drawing's own units (viewBox = its size), so
+            they match it at any size. They run far outside the box (overflow visible);
+            the page grid clips them at the window's edges. */}
+        <svg className="fg-fork-ext" viewBox={`0 0 ${ART_H} ${ART_W}`}
+             preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {TINE_PATHS.map((d, i) => <path key={i} d={d} transform={ROTATE} />)}
+          <path d={HANDLE_PATH} transform={ROTATE} />
+        </svg>
+      </div>
       {branch("information")}
       {branch("coordination")}
       {branch("human-condition")}
-      <div className="fg-fork-art" style={{ marginLeft: pctFork(ART_LEFT) }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/drawings/splash_fork_knot.png" alt="" className="fg-fork-img" />
-        <button type="button" className={`fg-more${cutOff ? " show" : ""}`} style={{ left: ARROW_LEFT }}
-                aria-label="More below: scroll down" tabIndex={cutOff ? 0 : -1}
-                onClick={() => foundationRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })}>
-          <DownArrow />
-        </button>
-        {/* The extensions: the drawing box's WIDTH sets their scale (`slice`, with a
-            viewBox 1031 units wide), so they match the drawing at any size. */}
-        <svg className="fg-fork-ext fg-fork-ext-up" viewBox={`0 ${-REACH} ${ART_W} ${REACH}`}
-             preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-          {UP_PATHS.map((d, i) => <path key={i} d={d} transform={TRANSPOSE} />)}
-        </svg>
-        <svg className="fg-fork-ext fg-fork-ext-down" viewBox={`0 ${ART_H} ${ART_W} ${REACH}`}
-             preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
-          <path d={DOWN_PATH} transform={TRANSPOSE} />
-        </svg>
-      </div>
       {branch("foundational")}
     </div>
   );

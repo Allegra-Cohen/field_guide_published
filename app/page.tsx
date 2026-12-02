@@ -1,14 +1,18 @@
-import { getFieldGuideEntries } from "@/lib/field-guide";
-import { Sidebar } from "@/app/components/Sidebar";
+import Link from "next/link";
+import { HoverBlob } from "@/app/components/HoverBlob";
 import { VisitCounter } from "@/app/components/VisitCounter";
-import { OpenIcon } from "@/app/components/OpenIcon";
-import { Fork } from "@/app/components/Fork";
-import { ActionButtons } from "@/app/components/ActionButtons";
 import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 
-// The home page: the remark list. MOVED FROM THE BLOG's /field-guide (step 2.2 of the
-// site split); the list itself is unchanged, the chrome around it is this site's own
-// (Sidebar.tsx). Visits to THIS page are counted (VisitCounter.tsx); no other page here is.
+/* ── The splash page (Allegra, 2026-12-02) ─────────────────────────────────────
+ * The title, and the three ways into the site — copied from the blog's landing page
+ * (blog/app/page.tsx), with this site's drawings: the guide's head at the apex, the
+ * mouse (about) and the face (contributors) under it. Nothing else: no sidebar, no
+ * subscribe button, no gumdrop. Nothing in the sidebar links back here; the logo
+ * there goes to /guide/.
+ *
+ * The labels are always shown, because this page's job is to name the destinations.
+ * The blob colours are the sidebar's. Sizes live in globals.css under `.landing-*`.
+ */
 
 export const metadata = {
   title: { absolute: SITE_TITLE },
@@ -24,60 +28,53 @@ export const metadata = {
   },
 };
 
-export default function HomePage() {
-  const entries = getFieldGuideEntries();
-
-  // `overflow-clip` on the grid: the fork's drawn lines run up off the top of the page
-  // and down off the bottom; this cuts them at the page's edges instead of growing the
-  // page. `clip`, not `hidden`, so the sidebar's position: sticky still works.
+/** One drawing, its blob, and its name underneath. */
+function Destination({ href, src, label, color, blobIndex, ratio, artClass }: {
+  href: string;
+  src: string;
+  label: string;
+  color: string;
+  blobIndex: number;
+  /** The file's own width/height, so the box matches the drawing and the blob
+   *  stretched over it isn't distorted. */
+  ratio: string;
+  artClass: string;
+}) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[var(--left-col)_minmax(0,1fr)] min-h-screen relative overflow-clip">
-      <Sidebar />
+    <Link href={href} className="landing-item">
+      <span className={`landing-art ${artClass}`} style={{ aspectRatio: ratio }}>
+        <HoverBlob color={color} blobIndex={blobIndex}>
+          {/* `relative` puts the drawing above the blob (Sidebar.tsx's note). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt="" className="relative w-full h-full object-contain" />
+        </HoverBlob>
+      </span>
+      <span className="landing-label" style={{ color }}>{label}</span>
+    </Link>
+  );
+}
+
+export default function SplashPage() {
+  return (
+    <main className="landing">
       <VisitCounter />
-      <main className="py-8 px-6 lg:py-12 lg:pr-8">
-        <h1
-          style={{ fontFamily: "var(--font-lato)", marginTop: "clamp(0.5rem, 1.5vw, 2rem)" }}
-          className="fg-title text-4xl font-bold mb-8 relative z-[2]"
-        >
-          The Field Guide to Thinking for Ourselves in the Age of AI
-        </h1>
+      {/* Two lines, broken after "Ourselves". */}
+      <h1 className="landing-title">
+        The Field Guide to Thinking for Ourselves<br />in the Age of AI
+      </h1>
 
-        {/* No intro for now (Allegra, 2026-12-01): app/intro.md and getFieldGuideIntro()
-            are kept, just not rendered. Every note below is Markdown the curator wrote,
-            rendered at build time — no user input anywhere near it. */}
-
-        {/* THE GUIDE'S OWN LIST, reproduced: same remarks, same order (oldest first,
-            like RemarkList.tsx), title-as-link. PLAIN ANCHORS, not next/link: the viewer
-            is a separate static build (see VIEWER in lib/field-guide.ts). */}
-        {entries.length === 0 ? (
-          <p style={{ color: "var(--accent-secondary)" }}>Nothing logged yet.</p>
-        ) : (
-          <>
-          {/* Wide screens: the fork. Phones and narrow windows: the list below. */}
-          <div className="hidden lg:block"><Fork entries={entries} /></div>
-          <ul className="fg-remark-list">
-            {entries.map((entry) => (
-              <li key={entry.slug} className="fg-remark">
-                <h2 className="fg-remark-title">
-                  {entry.href ? (
-                    <a className="fg-remark-link" href={entry.href}>{entry.title}<OpenIcon /></a>
-                  ) : (
-                    entry.title
-                  )}
-                </h2>
-                <div className="fg-remark-note" dangerouslySetInnerHTML={{ __html: entry.html }} />
-              </li>
-            ))}
-          </ul>
-          </>
-        )}
-      </main>
-      {/* The Subscribe button (which slides the signup form open). On wide screens PINNED to the window's bottom-right corner, so the
-          fork can't push them off the screen (Allegra, 2026-12-01); they sit over the
-          trunk, which runs behind them. On phones, at the end of the page. */}
-      <div className="fg-actions-dock px-6 pt-8 pb-9 lg:p-0">
-        <ActionButtons />
-      </div>
-    </div>
+      {/* The triangle: the guide at the apex, the other two below it. A <nav> because
+          on this page these three links are the entire navigation. */}
+      <nav className="landing-triangle" aria-label="Sections">
+        <Destination href="/guide/" src="/drawings/guide_logo.png" label="guide"
+                     color="#fca20a" blobIndex={2} ratio="392 / 640" artClass="landing-apex" />
+        <div className="landing-base">
+          <Destination href="/about/" src="/drawings/about_mouse.png" label="about"
+                       color="#4287f5" blobIndex={0} ratio="1064 / 866" artClass="landing-foot" />
+          <Destination href="/contributors/" src="/drawings/contributors_face.png" label="contributors"
+                       color="#6e00b2" blobIndex={1} ratio="328 / 479" artClass="landing-foot" />
+        </div>
+      </nav>
+    </main>
   );
 }

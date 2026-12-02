@@ -41,7 +41,7 @@ export function EmailSignup({
       <div
         className="drivable-target"
         style={{
-          fontFamily: "var(--font-lato)",
+          fontFamily: "var(--font-arvo)",
           fontSize: "var(--form-text)",
           color: "var(--accent-primary)",
         }}
@@ -69,7 +69,7 @@ export function EmailSignup({
         <label
           htmlFor="email"
           style={{
-            fontFamily: "var(--font-lato)",
+            fontFamily: "var(--font-arvo)",
             fontSize: "var(--form-text)",
             fontWeight: 700,
           }}
@@ -135,7 +135,7 @@ export function EmailSignup({
           <button
             type="submit"
             style={{
-              fontFamily: "var(--font-lato)",
+              fontFamily: "var(--font-arvo)",
               fontSize: "var(--form-text)", // follows the form, so a smaller form shrinks it too
               fontWeight: 700,
               color: "#fff",

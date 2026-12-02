@@ -9,7 +9,7 @@
   --background: #fff8ed;
   --foreground: #000000;
   --accent-primary: #4b830d;
-  --accent-secondary: #7346cf;
+  --accent-secondary: var(--guide-purple); /* the mask's purple (was the blog's #7346cf; 2026-12-02) */
   --accent-tertiary: #a53f2a;
 
   /* The width of the right-hand column, and the SINGLE source of truth for it.
@@ -149,7 +149,8 @@ blockquote {
    like everything else, or it would be a second coordinate system sneaking back
    in. (1.2vw at the 1440 reference = 17.28.) */
 .hover-blob-label {
-  font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+  /* +2pt (Allegra, 2026-12-02). */
+  font-size: calc(clamp(0.8rem, 1.2vw, 1.2rem) + 2pt);
 }
 
 /* ---------------------------------------------------------------------------
@@ -205,7 +206,7 @@ blockquote {
 /* The rule down the left edge, in place of the old card's four borders. The width
    and style are declared once here so the three rules below vary only the hue. */
 .fg-remark {
-  border-left: 2px solid;
+  border-left: 4px solid; /* was 2px; thicker, like the fork's (Allegra, 2026-12-02) */
   padding-left: 0.9em;
 }
 
@@ -234,7 +235,7 @@ blockquote {
    now that the note is ink rather than purple and the two are no longer told apart
    by colour. */
 .fg-remark-title {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-garamond), Garamond, "Times New Roman", serif; /* (2026-12-02) */
   font-weight: 600;
   line-height: 1.2;
   margin: 0 0 0.3em;
@@ -324,63 +325,66 @@ blockquote {
 .fg-face { width: 48%; max-width: 4.5rem; aspect-ratio: 328 / 479; } /* a little bigger (Allegra, 2026-12-01) */
 
 /* ---------------------------------------------------------------------------
-   THE FORK (components/Fork.tsx): the home page's remark list as a tree, desktop
-   only. A TREE: branches up off the top of the page, trunk down off the bottom.
+   THE FORK (components/Fork.tsx): the guide page's remark list as a tree on its side,
+   desktop only: the handle off the page's left edge, the tines off its right.
    --------------------------------------------------------------------------- */
 .fg-fork {
   --fork-line: 1.85em;
+  /* THE BOX'S HEIGHT sets the drawing's scale: one drawing unit is --fu px (the knot is
+     half the height). Sized to sit under the title on a laptop screen. */
+  --fork-h: clamp(26rem, 66vh, 44rem);
+  --fu: calc(var(--fork-h) / var(--fork-across));
+  /* Where the knot's left edge sits: room on its left for Foundation's titles. */
+  --knot-x: clamp(15rem, 26%, 24rem);
   position: relative;
-  /* flow-root: the drawing's top margin must push the drawing down INSIDE this box. It
-     used to collapse through, moving the whole fork down and leaving the branch labels
-     sitting on the knot. */
   display: flow-root;
-  /* Room between the heading and the branch labels (Allegra: they were too close). */
-  margin: 2.5em auto 0;
-  /* Capped, so the drawing (40% of this width) doesn't get enormous on a wide screen. */
-  width: min(100%, 90rem);
+  /* Room between the heading and the top tine. */
+  margin: 2.5em 0 0;
   font-size: 0.8em;
 }
-/* 40% of the fork box's width; left margin set inline (ART_LEFT). The top margin is the
-   branches' room plus the swerve, both scaling with the box. */
-.fg-fork-art {
-  position: relative;
-  width: 40%;
-  margin-top: calc(var(--tines-h) + var(--swerve));
-  aspect-ratio: 1031 / 325;
-}
+/* The turned knot drawing; top, width and height set inline from the geometry. */
+.fg-fork-art { position: absolute; left: var(--knot-x); }
 .fg-fork-img { width: 100%; height: 100%; display: block; position: relative; }
 
-/* The drawn extensions (lib/handLine.ts). As wide as the drawing, far taller than any
-   page; the page grid (`overflow: clip` in page.tsx) cuts them at the page's top and
-   bottom. Behind the heading, sidebar and buttons (z-index there). */
+/* The drawn lines (lib/handLine.ts), in the drawing's own box but running far outside
+   it; the page grid (`overflow: clip` in guide/page.tsx) cuts them at the window's
+   edges. Behind the sidebar and buttons (z-index there). */
 .fg-fork-ext {
   position: absolute;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 200vh;
+  height: 100%;
   overflow: visible;
   fill: #000;
   pointer-events: none;
 }
-.fg-fork-ext-up { bottom: 100%; }
-.fg-fork-ext-down { top: 100%; }
 
-/* A branch: its label, then its posts, to the right of its line. Placed inline
-   (Fork.tsx). z-index so an open note's box sits over the lines. */
+/* A branch: its label, then its posts, UNDER its line. Placed inline (Fork.tsx): the
+   three tines' from where their swerve ends to the box's right edge; Foundation in the
+   flow under the handle. z-index so an open note's box sits over the lines. */
 .fg-fork-branch {
   position: absolute;
+  right: 1rem;
   z-index: 1;
-  /* A third of the box, less the gap: a title too long for it wraps rather than
-     running into the next branch's line. */
-  max-width: calc(33.5% - 1.8em);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
+.fg-fork-branch[data-branch="foundational"] { right: auto; }
+/* A branch with a note open comes to the front, so the note covers the next tine's name
+   rather than the name printing over the note (Allegra, 2026-12-02). */
+.fg-fork-branch:has(.fg-fork-note-wrap.open) { z-index: 3; }
+/* ...and its posts take the page's cream, so nothing shows in the strip between the
+   coloured rule and the note box (the next name's first letter did). */
+.fg-fork-branch:has(.fg-fork-note-wrap.open) .fg-fork-item {
+  background: linear-gradient(var(--background), var(--background)) left / 0.9em 100% no-repeat;
+}
+/* A title's last word and its icon never part (Fork.tsx `fg-fork-tail`). */
+.fg-fork-tail { white-space: nowrap; }
 
-/* Branch names. Small Lato caps. */
+/* Branch names. Small Arvo caps. */
 .fg-fork-label {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-arvo), sans-serif;
   font-weight: 700;
   font-size: 1.1em; /* was 0.85em; bigger (Allegra, 2026-12-01) */
   letter-spacing: 0.04em;
@@ -425,24 +429,27 @@ blockquote {
 }
 .fg-fork-item {
   margin: 0 0 0.45em;
-  border-left: 2px solid var(--rule);
+  border-left: 4px solid var(--rule); /* was 2px; thicker (Allegra, 2026-12-02) */
   padding-left: 0.6em;
   text-align: left;
 }
 
 .fg-fork-row { display: block; } /* inline title + icon: the icon follows the last word */
 
-/* The title: bold, and a button (it opens the note). Lato like the list's titles.
+/* The title: bold, and a button (it opens the note).
    A step bigger than the fork's other text (Allegra, 2026-12-01). */
 .fg-fork-title {
-  font-size: 1.15em;
-  font-family: var(--font-lato), sans-serif;
-  font-weight: 700;
+  /* Garamond (Allegra, 2026-12-02), a little bigger than the Lato/Arvo it replaces:
+     Garamond is small on its body. */
+  font-size: 1.3em;
+  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
+  font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
 }
 .fg-fork-row .fg-fork-open { font-size: 1.15em; } /* icon sized to the title it follows */
 .fg-fork-title:hover,
+.fg-fork-row:has(.fg-fork-title:hover) .fg-fork-title, /* both halves of a title at once */
 .fg-fork-title[aria-expanded="true"] { color: var(--accent-secondary); transition: color 0.15s ease; }
 
 .fg-fork-open,
@@ -468,6 +475,7 @@ blockquote {
 .fg-fork-note-clip { overflow: hidden; min-height: 0; }
 .fg-fork-note {
   width: 18em;
+  max-width: 100%; /* never wider than its branch, or the clip above cuts it off */
   margin-top: 0.35em;
   padding: 0.6em 0.8em;
   border-radius: 4px;
@@ -480,7 +488,7 @@ blockquote {
 .fg-fork-read,
 .fg-fork-read:link,
 .fg-fork-read:visited {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-arvo), sans-serif;
   font-weight: 700;
   color: inherit;
   text-decoration: none;
@@ -507,7 +515,7 @@ blockquote {
 .fg-action,
 .fg-action:link,
 .fg-action:visited {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-arvo), sans-serif;
   font-size: clamp(0.9167rem, 1vw, 1.1667rem);
   font-weight: 400;
   /* Black text (Allegra), so the fill is the palette colour LIGHTENED toward white
@@ -561,7 +569,7 @@ blockquote {
   color: #000;
   border-radius: 999px;
   padding: 0.15em 0.7em;
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-arvo), sans-serif;
   font-size: 0.7em;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -570,46 +578,11 @@ blockquote {
 a.fg-chip, a.fg-chip:visited { color: #000; text-decoration: none; }
 a.fg-chip:hover { color: var(--accent-secondary); }
 
-/* The heading, which the fork's branches run up behind. WHITE TEXT, BLENDED BY
-   DIFFERENCE: over the cream page it comes out near-black (#000712: white minus
-   cream), and over a black line it comes out white, so the letters turn white exactly
-   where a branch crosses them (Allegra, 2026-12-01; coloured bands were tried and
-   dropped). */
-.fg-title { color: #fff; mix-blend-mode: difference; }
-
 /* The buttons' place: pinned bottom-right on wide screens (page.tsx). */
 @media (min-width: 1024px) {
   .fg-actions-dock { position: fixed; right: 1.5rem; bottom: 1.25rem; z-index: 5; }
 }
 
-/* The "more below" arrow (Fork.tsx): purple, hand-drawn, at the knot's height on the
-   left. Fades in only while Foundation is cut off by the bottom of the window. */
-.fg-more {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  width: 2.6em;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-.fg-more.show { opacity: 1; pointer-events: auto; }
-.fg-more-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  fill: none;
-  stroke: var(--guide-purple);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.fg-more:hover .fg-more-svg { stroke-width: 6; }
 
 /* /contributors: a row of pictures, each with its name under it. */
 .fg-contributors {
@@ -661,7 +634,7 @@ a.fg-chip:hover { color: var(--accent-secondary); }
 .fg-contributor-name:link,
 .fg-contributor-name:visited {
   margin-top: 0.5em;
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-arvo), sans-serif;
   font-weight: 700;
   font-size: 0.75em; /* halved, then back up a little (Allegra, 2026-12-01) */
   color: inherit;
@@ -676,3 +649,85 @@ a.fg-chip:hover { color: var(--accent-secondary); }
   text-align: center;
 }
 .fg-contributor-name:hover { color: var(--accent-secondary); }
+
+/* ---------------------------------------------------------------------------
+   The splash page (app/page.tsx) — the title, then three drawings in a rough
+   triangle, and nothing else. One screen, no scroll. COPIED from the blog's
+   `.landing-*` rules (blog/app/globals.css), minus the eye; see the reasoning there.
+   Each size is a min() of a viewport-HEIGHT and a viewport-WIDTH share, so whichever
+   dimension is scarcer limits the picture (phones included).
+   --------------------------------------------------------------------------- */
+.landing {
+  /* Two lines, each kept on one line: "…Thinking for Ourselves" is the long one. */
+  --lp-title: clamp(1.4rem, 4.2vw, 4rem);
+  /* Heights, not widths: the head and the face are tall, the mouse is wide. */
+  /* These size the SLOTS, and so where everything sits — the blog's numbers. */
+  --lp-apex-h: min(30vh, 40vw);
+  --lp-foot-h: min(22vh, 28vw);
+  /* The drawings are drawn smaller INSIDE their slots, so they shrink in place and
+     nothing moves (Allegra, 2026-12-02: "just smaller, everything stays in the same
+     location"). */
+  --lp-icon-scale: 0.75;
+  --lp-spread: min(10vw, 16rem);
+  /* The blog's size + 2pt (Allegra, 2026-12-02). */
+  --lp-label: calc(clamp(0.9rem, 1.3vw, 1.35rem) + 2pt);
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(5vh, 3rem);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 2rem 1.5rem;
+}
+.landing-title {
+  font-family: var(--font-arvo), sans-serif;
+  font-size: var(--lp-title);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  margin: 0;
+}
+.landing-triangle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: min(3vh, 1.5rem);
+}
+.landing-base {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--lp-spread);
+}
+.landing-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  text-decoration: none;
+}
+/* HoverBlob fills its parent, so the parent needs a definite size: the height from
+   the variables, the width from `aspect-ratio` (set per drawing in page.tsx). */
+.landing-art { display: block; height: var(--lp-foot-h); }
+/* Shrinks the drawing and its hover blob together, about the slot's centre. */
+.landing-art > * { transform: scale(var(--lp-icon-scale)); }
+.landing-apex { height: var(--lp-apex-h); }
+.landing-foot { height: var(--lp-foot-h); }
+/* Each slot's height, for its label below. */
+.landing-item:has(.landing-apex) { --lp-slot: var(--lp-apex-h); }
+.landing-item:has(.landing-foot) { --lp-slot: var(--lp-foot-h); }
+.landing-label {
+  font-family: var(--font-arvo), serif; /* Arvo, like the sidebar's labels (2026-12-02) */
+  font-size: var(--lp-label);
+  line-height: 1.2;
+  text-align: center;
+  /* Up by the empty space the shrunk drawing leaves under it, so the name sits just
+     under its drawing (Allegra, 2026-12-02). The same amount back as margin-bottom,
+     so the item's height — and so everything else's position — doesn't change. */
+  --lp-lift: calc(var(--lp-slot, 0px) * (1 - var(--lp-icon-scale)) / 2);
+  margin-top: calc(-1 * var(--lp-lift));
+  margin-bottom: var(--lp-lift);
+}

@@ -1,30 +1,37 @@
 // The tree's measurements (components/Fork.tsx). A plain module, not the client
 // component, so server-rendered code can read the numbers too.
 //
-// UNITS are the knot drawing's pixels (splash_fork_knot.png, 1031×325). The drawing is
-// 40% of the fork box's width, so the box is 2577.5 units wide.
+// UNITS are the knot drawing's pixels, measured on the UPRIGHT drawing
+// (splash_fork_knot.png, 1031 across × 325 along). The page shows it turned a quarter
+// clockwise (splash_fork_knot_h.png, 325 × 1031) so the fork lies on its side: the
+// tines point RIGHT and the handle LEFT (Allegra, 2026-12-02). Everything here keeps the
+// upright drawing's axes: ACROSS the tines (ART_W, now down the page) and ALONG them
+// (ART_H, now across the page).
 
 export const ART_W = 1031;
 export const ART_H = 325;
-export const FORK_W = ART_W / 0.4;
+/** The fork box's HEIGHT in units: the drawing is half of it. (Upright, the drawing was
+ *  40% of the box's WIDTH; on its side, 40% made the lines too thin at a height that
+ *  fits a laptop screen.) */
+export const FORK_ACROSS = ART_W / 0.5;
 
-/** Where each branch ends up, as a FRACTION of the fork box's width: three even
- *  columns, left to right information, coordination, human condition. */
-export const COLUMN_FRACTIONS = [0.01, 0.345, 0.68];
-export const COLUMNS = COLUMN_FRACTIONS.map((f) => f * FORK_W);
+/** Where each tine ends up, as a FRACTION of the fork box's height: three lanes, top to
+ *  bottom information, coordination, human condition. */
+export const LANE_FRACTIONS = [0.01, 0.345, 0.68];
+export const LANES = LANE_FRACTIONS.map((f) => f * FORK_ACROSS);
 
-/** Line ends where the trim cut them (drawing px): the branches at the top edge, with
- *  their slope there (sideways per unit UP) and TRUE stroke (the cut's width divided by
- *  √(1+slope²): a slanted line's cross-section is wider than its stroke). */
+/** Line ends where the trim cut them (upright drawing px): the tines at the top edge,
+ *  with their slope there (sideways per unit UP) and TRUE stroke (the cut's width
+ *  divided by √(1+slope²): a slanted line's cross-section is wider than its stroke). */
 export const BRANCH_ENDS = [
   { x: 240, t: 25, slope: -1.1 },
   { x: 470, t: 25, slope: 0.1 },
   { x: 795.5, t: 29, slope: 1.15 },
 ];
-/** Where the drawn branches START: JOIN_Y units BELOW the cut, inside the drawing, so
- *  the drawn line overlaps the drawn tine and covers the flat cut (a slanted line cut
+/** Where the drawn tines START: JOIN_Y units BELOW the cut, inside the drawing, so the
+ *  drawn line overlaps the drawn tine and covers the flat cut (a slanted line cut
  *  straight across leaves a corner at the edge). x measured at that depth. */
 export const JOIN_Y = 10;
 export const BRANCH_JOINS = [251, 469, 784];
-/** The trunk at the bottom edge, with its slope per unit DOWN. */
+/** The handle at the bottom edge, with its slope per unit DOWN. */
 export const TRUNK = { x: 496, t: 23, slope: -0.25 };

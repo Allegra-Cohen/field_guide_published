@@ -4,7 +4,7 @@ import type { Author } from '../readModel'
 import type { TextDiagram, ConceptBox } from '../textDiagram'
 import type { Cell, OuterGeom, Placement } from '../diagramPack'
 import {
-  GEO, cellFor, columnsFor, innerOf, looseShapes, outerGeom, outerRows, outerSpan, pack,
+  GEO, cellFor, childBlockH, columnsFor, innerOf, looseShapes, outerGeom, outerRows, outerSpan, pack,
   shapesForLeaf, spanPx,
 } from '../diagramPack'
 
@@ -132,7 +132,7 @@ function frameFor(
     widths.push({ id: box.id, label: box.label, width: innerOf(boxW) })
     return { box, dots, boxW, span, outer: null }
   }
-  const g = outerGeom(box.children.length, dots > 0, boxW, maxChildCols, preferredChild)
+  const g = outerGeom(box.children.length, dots, boxW, maxChildCols, preferredChild)
   widths.push({ id: box.id, label: box.label, width: g.innerW })
   const children = box.children.map(
     (c) => frameFor(c, g.childCell, 0, Math.min(c.children.length || 1, 3), null, widths))
@@ -178,7 +178,9 @@ function BoxView({ frame, style, labelH, px, selected, onOpenCard }: {
         // centred top to bottom — not a row crushed underneath them, which is where
         // they used to land. The strip is a sibling of the inner grid, so the two
         // never overlap however many dots there are.
-        <div className="tp-outer-inner">
+        // UNLESS THEY DON'T FIT beside the boxes (`belowRows`, diagramPack.ts
+        // outerGeom): then they wrap in full-width rows underneath instead.
+        <div className={`tp-outer-inner${outer.g.belowRows > 0 ? ' tp-dots-below' : ''}`}>
           <div className="tp-subgrid" style={{
             gridTemplateColumns: `repeat(${outer.g.childCols}, ${px(outer.g.childCell)})`,
             gridAutoRows: px(outer.g.childCell),
@@ -189,8 +191,12 @@ function BoxView({ frame, style, labelH, px, selected, onOpenCard }: {
             ))}
           </div>
           {frame.dots > 0 && (
-            <Dots box={box} className="tp-dots tp-strip"
-                  style={{ width: px(outer.g.stripW) }}
+            <Dots box={box}
+                  className={outer.g.belowRows > 0 ? 'tp-dots tp-below' : 'tp-dots tp-strip'}
+                  style={outer.g.belowRows > 0 ? {} : {
+                    width: px(outer.g.stripW),
+                    height: px(childBlockH(outer.children.length, outer.g.childCols, outer.g.childCell)),
+                  }}
                   selected={selected} onOpenCard={onOpenCard} />
           )}
         </div>

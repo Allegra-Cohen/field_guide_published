@@ -3,7 +3,7 @@
 //
 // THE HOVER BLOB IS PORTED from the blog (~/Documents/blog/app/
 // components/HoverBlob.tsx): the same first blob path, the same 0.25 fill and 200ms
-// fade, in the blog's purple (#7346cf, `--accent-secondary` there). Only the blob is
+// fade, in the site's purple (#6e00b2, the mask's; was the blog's #7346cf). Only the blob is
 // ported — the blog's hover label isn't, because nobody asked for a word here.
 //
 // Where it goes depends on the deployment, the same split `remarkListHref` makes
@@ -16,7 +16,7 @@ import logoUrl from '../assets/guide_logo.png'
 const BLOB_PATH =
   'M 100 10 C 140 5, 180 30, 185 70 C 190 110, 170 155, 140 175 C 110 195, 60 190, 35 165 C 10 140, 5 100, 15 65 C 25 30, 60 15, 100 10 Z'
 
-export const BLOB_PURPLE = '#7346cf'
+export const BLOB_PURPLE = '#6e00b2'
 
 export function GuideLogo({ href, onHome }: { href: string | null; onHome: () => void }) {
   const inner = (
