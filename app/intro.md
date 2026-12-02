@@ -1,0 +1,2 @@
+
+The NYC and LA school districts ban generative AI. Stanford University launches a Cognitive Security Task Force. The tech billionaires are waxing rapturous about a world in which intelligence is as available as electricity...but we can't tell if that's sinister or not. Underneath fears about rogue AI, labor market collapse and gradual disempowerment, there's a deeper worry: As machines become more capable, will humans be able to keep thinking for ourselves? And what does that really mean, anyways?

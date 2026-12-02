@@ -1,0 +1,13 @@
+/* THE GUIDE'S PALETTE — this site's own colours, sampled from the Guide's drawings
+   (guide_logo.png; the same five fill every drawing). Allegra, 2026-12-01.
+   The blog's tokens (--accent-primary etc., in globals.css) are still here for what
+   was copied from the blog; new things use these. */
+:root {
+  --guide-gold: #fca20a;
+  --guide-crimson: #cb2b1c;
+  --guide-green: #4e880c;   /* forest green */
+  --guide-purple: #6e00b2;  /* bright purple */
+  --guide-blue: #268eff;    /* sky blue */
+  /* The reader's attribution jade (its --border-strong): the author chip's colour. */
+  --guide-jade: #74BD9F;
+}

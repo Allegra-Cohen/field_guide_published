@@ -1,0 +1,608 @@
+/* COPIED FROM THE BLOG (blog/app/globals.css) in step 2.2 of the site split: only what
+   this site uses. The .fg-* rules were declared beside the blog's .post-* twins so they
+   couldn't drift; here they are a second copy and WILL drift. Accepted (ROADMAP.md). */
+
+@import "tailwindcss";
+@import "./palette.css";
+
+:root {
+  --background: #fff8ed;
+  --foreground: #000000;
+  --accent-primary: #4b830d;
+  --accent-secondary: #7346cf;
+  --accent-tertiary: #a53f2a;
+
+  /* The width of the right-hand column, and the SINGLE source of truth for it.
+     Three things have to agree on this number or they overlap: the page grids'
+     third track, the subscribe module that sits in it, and the margin notes
+     (MarginNote.tsx), which are `position: absolute; right: 0` over that column
+     rather than children of it. Margin notes used to be `w-[25%]`, which was
+     correct only for as long as the third column was `1fr` of `1fr 2fr 1fr` —
+     when it stopped being 25% of the window, the notes started landing on the
+     prose. Change it here and all three follow.
+
+     FLOOR, PROPORTION, CAP — the same shape as the guide's own reading margin
+     (`--tp-margin: clamp(18rem, 24vw, 30rem)` in ui/src/styles.css). It used to be a
+     flat 20rem, which is a very different share of the window depending on the
+     window: 320px is 17% of a 1920 monitor but 22% of a 1440 laptop, so the laptop
+     was giving up proportionally more of its width to a column whose contents don't
+     need it. The cap is the old value, so nothing moves from ~1900px up; below that
+     the column narrows with the window and the prose takes back what it gives up.
+     The 13rem floor is for the 1024–1224 band, since below 1024 the grid collapses
+     to a single column and this track isn't used at all. */
+  --right-col: clamp(13rem, 17vw, 20rem);
+
+  /* The type inside the right column: the margin notes, and the subscribe form.
+     Separate variables from --right-col because they shrink on a DIFFERENT
+     schedule — the column is proportional all the way down, the type is not allowed
+     below a legible floor.
+
+     Both were `clamp(12pt, 1vw, …)`, and `1vw` only reaches 12pt at a 1600px
+     window — so on every laptop the FLOOR was setting the size, not the proportion,
+     and the notes stayed at 12pt in a column that was relatively wider than it
+     needed to be. The laptop floor is 10pt.
+
+     WHY THE MEDIA QUERY: a clamp floor applies at every width, phones included,
+     where `1vw` is 3.75px and the floor is the only thing holding this text up. The
+     right column only exists from 1024px, so the lower floor is scoped to where the
+     column is. Below that these are exactly the values they have always been. */
+  --note-text: clamp(12pt, 1vw, 15pt);
+  --form-text: clamp(12pt, 1vw, 16pt);
+
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --note-text: clamp(10pt, 1vw, 15pt);
+    --form-text: clamp(10pt, 1vw, 16pt);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent-primary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-tertiary: var(--accent-tertiary);
+  --font-sans: var(--font-garamond), Garamond, "Times New Roman", serif;
+  --font-mono: "Courier New", monospace;
+}
+
+body {
+  /* The fork's drawn lines run past the window's right edge; clip, don't scroll.
+     `clip`, not `hidden`, so the sidebar's position: sticky keeps working. */
+  overflow-x: clip;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
+  font-size: clamp(14pt, 1.2vw, 20pt);
+}
+
+/* Markdown prose styles */
+h1 {
+  font-size: 2em;
+  font-weight: 700;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 1.5em;
+  font-weight: 700;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+  margin-top: 1.25em;
+  margin-bottom: 0.4em;
+  line-height: 1.25;
+}
+
+ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+li {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+p {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+blockquote {
+  border-left: 3px solid var(--accent-primary);
+  padding-left: 1em;
+  margin: 1em 0;
+  opacity: 0.85;
+}
+
+/* HoverBlob's label size lives here rather than inline on the element, so the
+   stage can override it — an inline style would win over any rule. Outside the
+   stage it keeps the viewport-relative size it has always had; inside, it scales
+   like everything else, or it would be a second coordinate system sneaking back
+   in. (1.2vw at the 1440 reference = 17.28.) */
+.hover-blob-label {
+  font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+}
+
+/* ---------------------------------------------------------------------------
+   /field-guide — the section index: an intro, then THE GUIDE'S OWN LIST of
+   remarks, reproduced.
+
+   THE MOSS IS GONE. Each entry used to be an opaque green card (the "home" hover
+   green, itself a port of the viewer's .doc-detail-summary) carrying a title, a
+   date and a note. All three of those went with the redesign: the page now mirrors
+   the viewer's front door, RemarkList.tsx, where a remark is a title and nothing
+   else — oldest at the top, no dates, the order carrying the chronology. What the
+   blog adds is the note underneath. A card drew a box around each remark; a rule
+   down its left edge separates them without enclosing them.
+
+   EVERYTHING HERE IS SIZED IN `em`, NEVER `rem`. Body text is fluid — see
+   `clamp(14pt, 1.2vw, 20pt)` on `body` above — so a `rem` size does not grow with
+   it. The old cards' 1.65rem title and 0.95rem date stayed put while the prose
+   around them moved with the window. `em` keeps the list in proportion at any width.
+   --------------------------------------------------------------------------- */
+
+/* The intro prose, from app/intro.md. */
+.fg-intro { margin-bottom: 2.25em; }
+.fg-intro > :first-child { margin-top: 0; }
+.fg-intro > :last-child { margin-bottom: 0; }
+.fg-intro p { margin: 0.9em 0; line-height: 1.55; }
+.fg-intro em { font-style: italic; }
+.fg-intro strong { font-weight: 700; }
+
+/* Preflight's `a { color: inherit }` wins otherwise — the same specificity problem
+   the .post-content rules solve. The blog's ordinary link blue, so "here" reads as a
+   link in her prose rather than as part of the purple list below it. */
+.fg-intro a,
+.fg-intro a:link,
+.fg-intro a:visited {
+  color: #4287f5;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.fg-intro a:hover { text-decoration-thickness: 2px; }
+
+/* globals.css sets a bare, UNLAYERED `ul { list-style-type: disc }` above, which
+   beats Tailwind's `list-none` (utilities are @layer'd, and unlayered CSS wins over
+   any layer). So the list has to turn markers off explicitly. */
+.fg-remark-list {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2em;
+}
+
+/* The rule down the left edge, in place of the old card's four borders. The width
+   and style are declared once here so the three rules below vary only the hue. */
+.fg-remark {
+  border-left: 2px solid;
+  padding-left: 0.9em;
+}
+
+/* The site's three accents, cycling in list order: green, purple, terra cotta,
+   repeat. BY POSITION, not by remark — `nth-child` means a new remark picks up the
+   next colour by existing, with nothing to assign in frontmatter and nothing to keep
+   in sync. The cost is that inserting one mid-list recolours everything after it,
+   which is acceptable precisely because this list only ever grows at the end: it is
+   ordered oldest first. The first remark is green for that same reason. */
+/* THE GUIDE'S PALETTE now (palette.css), five colours, not the blog's three. Same
+   order as RULES in Fork.tsx, so a post is one colour in both views. */
+.fg-remark:nth-child(5n + 1) { border-left-color: var(--guide-gold); }
+.fg-remark:nth-child(5n + 2) { border-left-color: var(--guide-crimson); }
+.fg-remark:nth-child(5n + 3) { border-left-color: var(--guide-green); }
+.fg-remark:nth-child(5n + 4) { border-left-color: var(--guide-purple); }
+.fg-remark:nth-child(5n + 5) { border-left-color: var(--guide-blue); }
+
+/* The bare `h2` rule above already sets 1.5em, which is the blog's own heading scale
+   and the right size here — so only family, weight and margins are restated. 600
+   rather than 700 because the extra weight was holding up a card that no longer
+   exists, and the top margin goes because the title has to start level with its rule.
+
+   LATO, NOT THE BODY SERIF: the same face as the page's own <h1> (set inline in
+   page.tsx). A remark title is a heading of the same kind as the one above it, so it
+   is set in the same font — which is also what separates it from the note beneath,
+   now that the note is ink rather than purple and the two are no longer told apart
+   by colour. */
+.fg-remark-title {
+  font-family: var(--font-lato), sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.3em;
+}
+
+/* Ink, no underline, purple on hover — exactly what the viewer's own list does
+   (`.tp-remark-row:hover .tp-remark-title`, in the guide's styles.css). The titles
+   read as a list of things rather than a stack of links, and the hover is what says
+   they are clickable. */
+.fg-remark-link,
+.fg-remark-link:link,
+.fg-remark-link:visited {
+  color: inherit;
+  text-decoration: none;
+}
+.fg-remark-link:hover {
+  color: var(--accent-secondary);
+  transition: color 0.15s ease;
+}
+
+/* The note under a title: prose that exists only on the blog, about the remark
+   rather than part of it. Ink, and smaller than the intro above it, so the page reads
+   as titles first and notes second. Size alone carries that now — the note was purple
+   at first, which collided with the purple left rule on every third remark and made
+   one item in three look like a mistake. Colour belongs to the rules; the notes are
+   prose like any other prose on the site. */
+.fg-remark-note {
+  font-size: 0.85em;
+  color: var(--foreground);
+}
+
+/* Rendered Markdown: Tailwind's preflight zeroes margins, so the block elements
+   remark emits need them restated. */
+.fg-remark-note > :first-child { margin-top: 0; }
+.fg-remark-note > :last-child { margin-bottom: 0; }
+.fg-remark-note p { margin: 0.6em 0; line-height: 1.55; }
+.fg-remark-note ul,
+.fg-remark-note ol { margin: 0.6em 0; padding-left: 1.4em; }
+.fg-remark-note ul { list-style: disc; }
+.fg-remark-note ol { list-style: decimal; }
+.fg-remark-note li { margin: 0.2em 0; }
+.fg-remark-note em { font-style: italic; }
+.fg-remark-note strong { font-weight: 700; }
+
+/* A SAFETY NET, NOT AN INVITATION. The notes deliberately contain no links — the
+   title is the way in, and the hand-written "check it out here" links were removed
+   when it became one. But preflight would render a future link as plain purple text
+   indistinguishable from the prose around it, which is a silent failure rather than
+   an obvious one. If a link does appear here, it should at least look like a link. */
+.fg-remark-note a,
+.fg-remark-note a:link,
+.fg-remark-note a:visited {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.fg-remark-note a:hover { text-decoration-thickness: 2px; }
+
+/* ---------------------------------------------------------------------------
+   The left column (components/Sidebar.tsx), desktop only. Allegra's mockup: logo,
+   mouse, face down the left, the gumdrop parked at the bottom. Sticky, so the
+   drawings stay put while the list scrolls past.
+   --------------------------------------------------------------------------- */
+:root {
+  --left-col: clamp(9rem, 15vw, 13rem);
+}
+
+.fg-sidebar {
+  position: sticky;
+  /* Over the fork's drawn handle, which runs behind the drawings to the window's left
+     edge. No background, or the line would stop at this column. */
+  z-index: 2;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2rem, 7vh, 4.5rem);
+  padding: 2.5rem 1rem 0;
+}
+.fg-sidebar-item { display: block; }
+.fg-logo-link { width: 100%; max-width: 8rem; aspect-ratio: 392 / 640; }
+/* HoverBlob fills its parent, so each linked drawing gets a definite box; the aspect
+   ratios are the files' own (1064x866 and 328x479). */
+.fg-mouse { width: 75%; max-width: 7rem; aspect-ratio: 1064 / 866; }
+.fg-face { width: 48%; max-width: 4.5rem; aspect-ratio: 328 / 479; } /* a little bigger (Allegra, 2026-12-01) */
+
+/* ---------------------------------------------------------------------------
+   THE FORK (components/Fork.tsx): the home page's remark list as a tree, desktop
+   only. A TREE: branches up off the top of the page, trunk down off the bottom.
+   --------------------------------------------------------------------------- */
+.fg-fork {
+  --fork-line: 1.85em;
+  position: relative;
+  /* flow-root: the drawing's top margin must push the drawing down INSIDE this box. It
+     used to collapse through, moving the whole fork down and leaving the branch labels
+     sitting on the knot. */
+  display: flow-root;
+  /* Room between the heading and the branch labels (Allegra: they were too close). */
+  margin: 2.5em auto 0;
+  /* Capped, so the drawing (40% of this width) doesn't get enormous on a wide screen. */
+  width: min(100%, 90rem);
+  font-size: 0.8em;
+}
+/* 40% of the fork box's width; left margin set inline (ART_LEFT). The top margin is the
+   branches' room plus the swerve, both scaling with the box. */
+.fg-fork-art {
+  position: relative;
+  width: 40%;
+  margin-top: calc(var(--tines-h) + var(--swerve));
+  aspect-ratio: 1031 / 325;
+}
+.fg-fork-img { width: 100%; height: 100%; display: block; position: relative; }
+
+/* The drawn extensions (lib/handLine.ts). As wide as the drawing, far taller than any
+   page; the page grid (`overflow: clip` in page.tsx) cuts them at the page's top and
+   bottom. Behind the heading, sidebar and buttons (z-index there). */
+.fg-fork-ext {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200vh;
+  overflow: visible;
+  fill: #000;
+  pointer-events: none;
+}
+.fg-fork-ext-up { bottom: 100%; }
+.fg-fork-ext-down { top: 100%; }
+
+/* A branch: its label, then its posts, to the right of its line. Placed inline
+   (Fork.tsx). z-index so an open note's box sits over the lines. */
+.fg-fork-branch {
+  position: absolute;
+  z-index: 1;
+  /* A third of the box, less the gap: a title too long for it wraps rather than
+     running into the next branch's line. */
+  max-width: calc(33.5% - 1.8em);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Branch names. Small Lato caps. */
+.fg-fork-label {
+  font-family: var(--font-lato), sans-serif;
+  font-weight: 700;
+  font-size: 1.1em; /* was 0.85em; bigger (Allegra, 2026-12-01) */
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-bottom: 0.4em;
+  cursor: pointer;
+}
+.fg-fork-label:hover,
+.fg-fork-label[aria-expanded="true"] { color: var(--accent-secondary); transition: color 0.15s ease; }
+/* A branch's description: the note box, pale purple (Allegra, 2026-12-01) — the same
+   strength of tint a post's note takes from its rule. Between the name and the posts. */
+.fg-fork-about {
+  --rule: var(--guide-purple);
+  background: color-mix(in srgb, var(--guide-purple) 16%, var(--background));
+  margin: 0 0 0.6em;
+}
+
+/* The bare `ul` rule above is unlayered, so markers and padding go explicitly. */
+.fg-fork-posts {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+}
+.fg-fork-item {
+  margin: 0 0 0.45em;
+  border-left: 2px solid var(--rule);
+  padding-left: 0.6em;
+  text-align: left;
+}
+
+.fg-fork-row { display: block; } /* inline title + icon: the icon follows the last word */
+
+/* The title: bold, and a button (it opens the note). Lato like the list's titles.
+   A step bigger than the fork's other text (Allegra, 2026-12-01). */
+.fg-fork-title {
+  font-size: 1.15em;
+  font-family: var(--font-lato), sans-serif;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.fg-fork-row .fg-fork-open { font-size: 1.15em; } /* icon sized to the title it follows */
+.fg-fork-title:hover,
+.fg-fork-title[aria-expanded="true"] { color: var(--accent-secondary); transition: color 0.15s ease; }
+
+.fg-fork-open,
+.fg-fork-open:link,
+.fg-fork-open:visited { color: inherit; display: inline; }
+.fg-fork-open:hover { color: var(--accent-secondary); }
+.fg-open-icon {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.35em;
+  vertical-align: -0.05em;
+}
+
+/* The note: slides open under its title. grid-template-rows 0fr → 1fr is the one
+   pure-CSS way to animate to an unknown height. */
+.fg-fork-note-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.fg-fork-note-wrap.open { grid-template-rows: 1fr; }
+.fg-fork-note-clip { overflow: hidden; min-height: 0; }
+.fg-fork-note {
+  width: 18em;
+  margin-top: 0.35em;
+  padding: 0.6em 0.8em;
+  border-radius: 4px;
+  /* A paler version of the post's own rule colour. */
+  background: color-mix(in srgb, var(--rule) 16%, var(--background));
+  white-space: normal;
+  line-height: 1.45;
+}
+.fg-fork-note p { margin: 0 0 0.5em; }
+.fg-fork-read,
+.fg-fork-read:link,
+.fg-fork-read:visited {
+  font-family: var(--font-lato), sans-serif;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+.fg-fork-read:hover { color: var(--accent-secondary); }
+
+/* The home page's right column is narrower than the blog's, so the fork gets the
+   width; the signup inside it shrinks to match (Allegra, 2026-12-01). */
+:root { --right-col-home: clamp(9rem, 12vw, 14rem); }
+.fg-signup-small { --form-text: clamp(9pt, 0.8vw, 12pt); }
+
+/* Wide screens show the fork instead of the list. A plain rule, NOT Tailwind's
+   `lg:hidden`: `.fg-remark-list { display: flex }` above is unlayered and would win. */
+@media (min-width: 1024px) {
+  .fg-remark-list { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   The bottom-right buttons (components/ActionButtons.tsx). The signup's own button
+   style (EmailSignup.tsx), each in its own colour via --btn.
+   --------------------------------------------------------------------------- */
+.fg-actions { display: flex; flex-direction: column; align-items: flex-end; }
+.fg-actions-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+.fg-action,
+.fg-action:link,
+.fg-action:visited {
+  font-family: var(--font-lato), sans-serif;
+  font-size: clamp(11pt, 1vw, 14pt);
+  font-weight: 400;
+  /* Black text (Allegra), so the fill is the palette colour LIGHTENED toward white
+     to keep it readable; the border keeps the full colour. */
+  color: #000;
+  background: color-mix(in srgb, var(--btn) 55%, #fff);
+  border: 1.5px solid var(--btn);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.fg-action:hover { opacity: 0.85; }
+
+.fg-actions-form {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.fg-actions-form.open { grid-template-rows: 1fr; }
+.fg-actions-form-clip { overflow: hidden; min-height: 0; }
+.fg-actions-form-inner {
+  width: 15rem; max-width: 100%; padding: 0.6rem 0.8rem 0.9rem;
+  /* Solid, so a tine running down behind it doesn't show through the form. */
+  background: var(--background);
+}
+
+/* Author chips in a fork note: the reader's byline chip (`.chip.curator-byline` in
+   curation_mechanisms/ui/src/viewer.css): a jade pill, uppercase, tracked. */
+.fg-chips { display: flex; flex-wrap: wrap; gap: 0.35em; margin: 0 0 0.5em; }
+.fg-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--guide-jade);
+  color: #000;
+  border-radius: 999px;
+  padding: 0.15em 0.7em;
+  font-family: var(--font-lato), sans-serif;
+  font-size: 0.7em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* The heading, which the fork's branches run up behind. WHITE TEXT, BLENDED BY
+   DIFFERENCE: over the cream page it comes out near-black (#000712: white minus
+   cream), and over a black line it comes out white, so the letters turn white exactly
+   where a branch crosses them (Allegra, 2026-12-01; coloured bands were tried and
+   dropped). */
+.fg-title { color: #fff; mix-blend-mode: difference; }
+
+/* The buttons' place: pinned bottom-right on wide screens (page.tsx). */
+@media (min-width: 1024px) {
+  .fg-actions-dock { position: fixed; right: 1.5rem; bottom: 1.25rem; z-index: 5; }
+}
+
+/* The "more below" arrow (Fork.tsx): purple, hand-drawn, at the knot's height on the
+   left. Fades in only while Foundation is cut off by the bottom of the window. */
+.fg-more {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 2.6em;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.fg-more.show { opacity: 1; pointer-events: auto; }
+.fg-more-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--guide-purple);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fg-more:hover .fg-more-svg { stroke-width: 6; }
+
+/* /contributors: a row of pictures, each with its name under it. */
+.fg-contributors {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+}
+/* The pictures (not the heading) indented by /about's left margin (Allegra,
+   2026-12-01). Here, not as a Tailwind class: the unlayered `padding-left: 0` above
+   would beat a layered utility. */
+@media (min-width: 1024px) {
+  .fg-contributors { padding-left: calc((25vw - var(--left-col) + 1.5rem) * 1 / 3); } /* then halved */
+}
+.fg-contributor { display: flex; flex-direction: column; align-items: center; margin: 0; }
+/* Halved, then back up a little (Allegra, 2026-12-01). */
+.fg-headshot { width: clamp(6rem, 10.5vw, 9.5rem); height: auto; display: block; }
+.fg-contributor-name,
+.fg-contributor-name:link,
+.fg-contributor-name:visited {
+  margin-top: 0.5em;
+  font-family: var(--font-lato), sans-serif;
+  font-weight: 700;
+  font-size: 0.75em; /* halved, then back up a little (Allegra, 2026-12-01) */
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+}
+/* The role line under the name ("Editor"): Garamond italic, a little smaller again. */
+.fg-contributor-role {
+  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 0.68em;
+  text-align: center;
+}
+.fg-contributor-name:hover { color: var(--accent-secondary); }
