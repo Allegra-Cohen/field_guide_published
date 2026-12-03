@@ -49,12 +49,13 @@
   display: none;
 }
 
-/* Underneath, and larger than the diagram's own labels — Allegra's call. Lato, the face
-   the blog heads everything in. */
+/* Underneath, and larger than the diagram's own labels — Allegra's call. ARVO, the site's
+   heading face (2026-12-02; was Lato). The cards drawn before then keep their Lato
+   titles: published cards are kept, not redrawn (make_preview_cards.mjs). */
 .pc-title {
   flex: 0 0 auto;
   margin: 0;
-  font-family: 'Lato', var(--font-sans);
+  font-family: 'Arvo', var(--font-sans);
   font-size: 2.6rem;
   font-weight: 700;
   line-height: 1.15;
@@ -64,7 +65,7 @@
 }
 
 .pc-error {
-  font-family: 'Lato', var(--font-sans);
+  font-family: 'Arvo', var(--font-sans);
   font-size: 1.5rem;
   color: #a53f2a;
 }

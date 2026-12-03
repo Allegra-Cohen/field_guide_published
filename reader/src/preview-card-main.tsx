@@ -5,6 +5,8 @@
 // flat unstyled pills (found 2026-12-02, the first card drawn since that split).
 import './styles.css'
 import './viewer.css'
+// The title's face, bundled like the reader's (never fetched from Google).
+import '@fontsource/arvo/latin-700.css'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import PreviewCard from './PreviewCard'

@@ -1,9 +1,10 @@
 // The tree's measurements (components/Fork.tsx). A plain module, not the client
 // component, so server-rendered code can read the numbers too.
 //
-// UNITS are the knot drawing's pixels, measured on the UPRIGHT drawing
-// (splash_fork_knot.png, 1031 across × 325 along). The page shows it turned a quarter
-// clockwise (splash_fork_knot_h.png, 325 × 1031) so the fork lies on its side: the
+// UNITS are the knot drawing's pixels, measured on the UPRIGHT drawing (1031 across ×
+// 325 along: splash_fork_knot_h.png turned back a quarter, anticlockwise — the upright
+// file itself was deleted 2026-12-02, unused). The page shows the turned one
+// (splash_fork_knot_h.png, 325 × 1031) so the fork lies on its side: the
 // tines point RIGHT and the handle LEFT (Allegra, 2026-12-02). Everything here keeps the
 // upright drawing's axes: ACROSS the tines (ART_W, now down the page) and ALONG them
 // (ART_H, now across the page).

@@ -12,7 +12,7 @@ import { ART_H, ART_W, BRANCH_ENDS, BRANCH_JOINS, FORK_ACROSS, JOIN_Y, LANES, TR
 // ON ITS SIDE, LIKE A TIMELINE (Allegra, 2026-12-02): the same tree as before (the
 // wide-spread tines, the coloured knot) turned a quarter clockwise. The handle runs LEFT
 // off the page, behind the sidebar's drawings; the three tines run RIGHT off the page.
-// The knot drawing is splash_fork_knot.png turned (splash_fork_knot_h.png, 325×1031);
+// The knot drawing is splash_fork_knot_h.png (325×1031), the upright knot turned;
 // every line outside the knot is drawn (lib/handLine.ts), so there's no seam on a curve.
 // All the geometry is still measured on the UPRIGHT drawing (lib/forkGeometry.ts); one
 // SVG transform (ROTATE below) lays the drawn lines on their side to match.

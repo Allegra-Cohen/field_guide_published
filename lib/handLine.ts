@@ -2,7 +2,7 @@
 // the drawing to the edges of the window (Fork.tsx), so the fork itself doesn't have to
 // grow (Allegra, 2026-12-01).
 //
-// UNITS ARE THE DRAWING'S PIXELS (the knot drawing's: splash_fork_knot.png), so a line drawn here at
+// UNITS ARE THE DRAWING'S PIXELS (the knot drawing's, upright: lib/forkGeometry.ts), so a line drawn here at
 // the drawing's thickness stays that thickness at any window size: Fork.tsx scales the
 // SVG by the same factor as the image.
 //
