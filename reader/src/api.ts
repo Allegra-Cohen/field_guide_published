@@ -17,9 +17,15 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 // `base` ('/field-guides/fgttfo/' in the blog build, '/' everywhere else), so this
 // is absolute; a relative './read-graph.json' would resolve against the DOCUMENT's
 // URL and miss if anyone ever landed on the directory without its trailing slash.
+//
+// `cache: 'no-cache'` (2026-12-02): the browser must ASK the server before reusing its
+// copy. GitHub Pages sends `max-age=600`, so without this a returning reader kept the
+// old graph for ten minutes after a publish, the new remark wasn't in it, and clicking
+// "Read" on it bounced them back to the tree. Unchanged, the server answers 304 Not
+// Modified: a few hundred bytes, not the whole graph again.
 async function staticFile<T>(name: string): Promise<T> {
   const url = import.meta.env.BASE_URL + name
-  const res = await fetch(url)
+  const res = await fetch(url, { cache: 'no-cache' })
   if (!res.ok) throw new Error(`GET ${url} → ${res.status}`)
   return res.json() as Promise<T>
 }
