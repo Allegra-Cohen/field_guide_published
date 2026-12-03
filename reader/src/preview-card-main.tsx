@@ -1,7 +1,13 @@
+// THE SHARED STYLESHEETS FIRST, in the reader's order (styles.css, then viewer.css), so
+// the card's own previewCard.css — pulled in by PreviewCard.tsx below — comes after them
+// and its overrides win. viewer.css holds the diagram's rules (.tp-box, .tp-dots, …),
+// split out of styles.css for the reader; without it the card drew boxes and dots as
+// flat unstyled pills (found 2026-12-02, the first card drawn since that split).
+import './styles.css'
+import './viewer.css'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import PreviewCard from './PreviewCard'
-import './styles.css'
 
 // The link-preview card's entry — its own file for the same reason `viewer-main.tsx` is
 // its own file: whatever this imports is what gets packaged, and this must pull in the
