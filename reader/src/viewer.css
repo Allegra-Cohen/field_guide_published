@@ -1063,7 +1063,11 @@ a.chip.chip-link:hover { color: #6e00b2; }
    items — sized for the ~360px panel, cramped and under-indented against this body
    text. `li` had been inheriting the PARAGRAPH's 1.1em margin above (same selector,
    no separate rule) — right for a paragraph break, way too much air between bullets. */
-.tp-prose .md-list { padding-left: 1.8em; }
+.tp-prose .md-list { padding-left: calc(var(--tp-body) * 2.4); }
+/* In units of the READING text (2026-12-02), not `em`: the list itself is set at the
+   panel's small UI size and only its items at --tp-body, so 1.8em came out ~25px and the
+   outside bullet sat flush with the paragraph edge. 2.4 × the body puts the bullet about
+   one reading-size em in from the paragraphs, and the text after it. */
 .tp-prose .md-body li { margin: 0 0 .35em; }
 /* markdown.tsx's `#`/`##` → h3, `###`/`####` → h4 (see TAG in that file) — unstyled,
    these inherit .md-body's global h3/h4 rules (styles.css ~2022), sized for a
