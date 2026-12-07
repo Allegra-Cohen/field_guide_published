@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { HoverBlob } from "./HoverBlob";
+import { SubscribeCorner } from "./Subscribe";
 
 // The left column, on every page (Allegra's mockup, 2026-12-01): the Guide logo, the
 // mouse (→ /about, blue blob), the face (→ /contributors, purple blob). The red
 // gumdrop used to be parked at the bottom; it moved to the right (Gumdrop.tsx,
 // 2026-12-02).
 //
-// PHONES (<1024px) take the blog's approach (its LeftMargin.tsx): the drawings go, the
+// PHONES (<1024px; on the guide page <1120px, its `fork` switch in globals.css) take the blog's approach (its LeftMargin.tsx): the drawings go, the
 // logo stays, and a text menu stands in for the icons.
 //
 // The blob colours: the blog's eye blue, and the mask's purple (`--guide-purple`).
@@ -45,26 +46,39 @@ function Logo() {
   );
 }
 
-export function Sidebar() {
+// The two switch points, spelled out in full so Tailwind finds the class names.
+const SWITCH = {
+  lg: { phone: "flex lg:hidden", desktop: "fg-sidebar hidden lg:flex lg:row-span-2", corner: "hidden lg:block top-5 right-6" },
+  fork: { phone: "flex fork:hidden", desktop: "fg-sidebar hidden fork:flex fork:row-span-2", corner: "hidden fork:block top-5 right-6" },
+} as const;
+
+/** `switchAt`: where the page goes from the phone layout to the desktop one: `lg`
+ *  (1024px), or `fork` (1120px) on the guide page, which needs the room for its fork. */
+export function Sidebar({ switchAt = "lg" }: { switchAt?: keyof typeof SWITCH }) {
   return (
     <>
       {/* Phone: logo + text menu */}
-      <div className="flex lg:hidden items-center gap-3 px-4 pt-4 pb-2">
+      <div className={`${SWITCH[switchAt].phone} relative items-center gap-3 px-4 pt-4 pb-2`}>
         <Link href="/guide/" className="block" style={{ width: "2.5rem" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/drawings/guide_logo.png" alt="Field Guide to Thinking for Ourselves" className="w-full h-auto" />
         </Link>
         <nav
-          className="ml-auto flex flex-wrap justify-end gap-x-4 gap-y-1"
+          className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-1"
           style={{ fontFamily: "var(--font-arvo)", fontSize: "0.85rem", fontWeight: 700 }}
         >
           <Link href="/about/" className="hover:text-accent transition-colors">about</Link>
           <Link href="/contributors/" className="hover:text-accent transition-colors">contributors</Link>
+          {/* Phones: Subscribe ends the menu, in its flow, so the gap is the menu's own. */}
+          <SubscribeCorner className="fg-subscribe-inline ml-2" />
         </nav>
       </div>
 
+      {/* Wide screens: Subscribe at the page's top-right (Subscribe.tsx). */}
+      <SubscribeCorner className={SWITCH[switchAt].corner} />
+
       {/* Desktop: the drawings */}
-      <aside className="fg-sidebar hidden lg:flex lg:row-span-2">
+      <aside className={SWITCH[switchAt].desktop}>
         <Logo />
 
         <Link href="/about/" className="fg-sidebar-item fg-mouse" aria-label="About">

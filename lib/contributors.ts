@@ -25,7 +25,9 @@ export type Contributor = {
   handle: string;
   /** A line under the name, e.g. "Editor". Optional. */
   role?: string;
-  href: string;
+  /** Where the name links. Optional: a linked name gets the "opens elsewhere" icon,
+   *  an unlinked one is plain text. */
+  href?: string;
   picture: string;
   pictureHover?: string;
 };

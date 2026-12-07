@@ -717,6 +717,13 @@ a.chip.chip-link:hover { color: #6e00b2; }
    and it also takes these buttons out of the tab order. */
 .tp-measure {
   position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none;
+  /* ZERO HEIGHT, CLIPPED (2026-12-07). Out of the flow is not enough: an absolute box
+     still counts toward .tp-diagram's `scrollHeight`, which the fit loop reads. With
+     enough labels (In Theory: Dyads has 251px of them) this unscaled stack was taller
+     than the drawing ever needs to be, so the loop shrank and shrank to its 0.25 floor
+     trying to fit something that never gets smaller: the tiny diagrams people saw.
+     Clipped, the labels still lay out at their real size and measure the same. */
+  height: 0; overflow: hidden;
   /* ALWAYS FULL SIZE, whatever the drawing beside it is scaled to. The layout maths
      is all in unscaled units, so the label heights feeding it have to be too. */
   --tp-scale: 1;
@@ -1299,6 +1306,8 @@ a.chip.chip-link:hover { color: #6e00b2; }
   .tp-prose { grid-column: 1; grid-row: auto; }
   /* The logo sits ABOVE the prose here, in the one column there is. */
   .tp-logo-cell { grid-column: 1; grid-row: auto; padding: 0 0 .5rem; }
+  /* The logo, and Subscribe level with it at the right (Subscribe.tsx). */
+  .tp-with-subscribe .tp-logo-cell { display: flex; align-items: center; }
   .tp-card-inline { display: block; margin: 1.25rem 0; }
 
   /* The base `.viewer-sidecard` is `flex: 0 0 33%` with only a top border — it was
@@ -1332,4 +1341,66 @@ a.chip.chip-link:hover { color: #6e00b2; }
     font-size: var(--text-base); line-height: 1.5;
     font-family: var(--font-sans);
   }
+}
+
+/* ---------------------------------------------------------------------------
+   SUBSCRIBE (components/Subscribe.tsx), published build only (Allegra, 2026-12-07).
+   COPIES the published site's corner button and dropdown (its globals.css,
+   `.fg-subscribe-corner`, `.fg-action`, `.fg-actions-form*`), in px because the site
+   draws wide screens at 125% and the reader doesn't: the numbers here are the site's
+   rem values at its 20px root. Keep the two in step.
+   --------------------------------------------------------------------------- */
+/* Narrow: at the right end of the logo's row, level with the logo (Allegra,
+   2026-12-07), in the reading column, which scrolls, so it goes with the text. */
+.tp-subscribe { position: relative; z-index: 30; margin-left: auto; }
+.tp-subscribe-drop { position: absolute; right: 0; top: 100%; }
+/* Solid purple, white text, as the site's (Allegra, 2026-12-07). Sizes are the site's
+   phone ones (16px root) here, its wide ones (20px root) below. */
+.tp-subscribe-button {
+  all: unset; box-sizing: border-box; cursor: pointer; display: block; margin-left: auto;
+  font-family: 'Arvo', serif; font-weight: 400; font-size: 13.6px; color: #fff;
+  background: #6e00b2; border: 2.5px solid #000; border-radius: 6px; /* thick black, as the site's */
+  padding: 4.8px 10.4px; transition: opacity .15s ease;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; /* as the site's */
+}
+/* Hovering paints it jade (styles.css's `button:hover:not(:disabled)`), like the
+   reader's other buttons: kept on purpose (Allegra, 2026-12-07); black text on it. */
+.tp-subscribe-button:hover { color: #000; }
+.tp-subscribe-drop {
+  display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease;
+  margin-top: 8px;
+}
+.tp-subscribe-drop.open { grid-template-rows: 1fr; }
+.tp-subscribe-clip { overflow: hidden; min-height: 0; }
+.tp-subscribe-drop.open .tp-subscribe-clip { overflow: visible; }
+.tp-subscribe-box {
+  box-sizing: border-box; width: 300px; max-width: calc(100vw - 2rem);
+  padding: 12px 16px 18px; background: #fff8ed;
+  border: 1.5px solid #6e00b2; border-radius: 6px;
+  --form-text: clamp(15px, .8vw, 20px);
+}
+.tp-subscribe-form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.tp-subscribe-label { font-family: 'Arvo', serif; font-weight: 700; font-size: var(--form-text); margin-bottom: 0; }
+.tp-subscribe-input {
+  font-family: 'EB Garamond', Garamond, serif; font-size: var(--form-text);
+  background: transparent; border: none; border-bottom: 1.5px solid #000; border-radius: 0;
+  outline: none; padding: 4px 0; width: 100%; box-sizing: border-box; color: #000;
+}
+.tp-subscribe-submit {
+  font-family: 'Arvo', serif; font-weight: 700; font-size: var(--form-text); color: #fff;
+  background: #6e00b2; border: 1.5px solid #6e00b2; border-radius: 6px;
+  padding: .35rem .75rem; cursor: pointer; transition: opacity .15s ease;
+}
+.tp-subscribe-submit:hover:not(:disabled) { background: #6e00b2; opacity: .85; }
+.tp-subscribe-thanks { font-family: 'Arvo', serif; font-size: var(--form-text); color: #4b830d; }
+
+@media (min-width: 1024px) {
+  /* Wide: the site's button, at the same spot in the window: over the margin
+     column, which never scrolls, so nothing passes under it. */
+  .tp-subscribe { position: fixed; top: 25px; right: 30px; }
+  .tp-subscribe-drop { position: static; }
+  .tp-subscribe-button { font-size: clamp(17px, .9vw, 21px); padding: 6px 13px; }
+  .tp-subscribe-drop { margin-top: 10px; }
+  /* The diagram starts below the button, not under it. */
+  .tp-with-subscribe .tp-margin-col { padding-top: 6rem; } /* was 5.25rem; a touch more room (2026-12-07) */
 }

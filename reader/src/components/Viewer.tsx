@@ -15,6 +15,7 @@ import RemarkList from './RemarkList'
 import { GuideLogo } from './GuideLogo'
 import { ContributorChip } from './ContributorChip'
 import { DrivableDrawing } from './DrivableDrawing'
+import { Subscribe } from './Subscribe'
 import gumdropUrl from '../assets/gumdrop_red.png'
 import type { ReadArtifact, ReadGraph } from '../types'
 // Name -> remark id, for readable `?open=` links. Hand-written, and the one place a
@@ -428,12 +429,17 @@ export default function Viewer() {
         {error && <p className="error">{error}</p>}
 
         {artifact && diagram ? (
-          <div className="tp-layout">
+          <div className={`tp-layout${profile.subscribe ? ' tp-with-subscribe' : ''}`}>
             <div className="tp-reading-col">
               {/* The Guide's logo, top of the left (footnote) column: the way back to
                   the remark list. Replaces "← Back to the Guide" (2026-12-01). */}
               <div className="tp-logo-cell">
                 <GuideLogo href={profile.remarkListHref} onHome={goHome} />
+                {/* Subscribe, top-right as on the rest of the site (Subscribe.tsx). In
+                    the logo's row: on narrow screens it sits level with the logo, at the
+                    right, and scrolls away with the text; wide, it is pinned over the
+                    margin column instead (viewer.css). */}
+                {profile.subscribe && <Subscribe />}
               </div>
               <article className="tp-prose">
                 {/* Always ONE of these while a remark is open, not just once the trail

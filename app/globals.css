@@ -67,6 +67,17 @@
   }
 }
 
+/* THE GUIDE PAGE'S OWN PHONE/DESKTOP SWITCH: `fork`, at 1120px (Allegra, 2026-12-07).
+   The rest of the site switches at Tailwind's `lg` (1024px), but below ~1100px the
+   guide's fork no longer fits (its branches' titles wrap into the next line), and a
+   desktop page with the list in place of the fork was one view too many. So the guide
+   page alone (guide/page.tsx, its Sidebar and gumdrop) uses `fork:` and goes to the
+   phone layout below 1120px. The plain `@media (min-width: 1120px)` rules below are
+   the same switch: keep them in step. */
+@theme {
+  --breakpoint-fork: 70rem; /* 1120px */
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -173,6 +184,7 @@ blockquote {
 
 /* The intro prose, from app/intro.md. */
 .fg-intro { margin-bottom: 2.25em; }
+
 .fg-intro > :first-child { margin-top: 0; }
 .fg-intro > :last-child { margin-bottom: 0; }
 .fg-intro p { margin: 0.9em 0; line-height: 1.55; }
@@ -218,11 +230,35 @@ blockquote {
    ordered oldest first. The first remark is green for that same reason. */
 /* THE GUIDE'S PALETTE now (palette.css), five colours, not the blog's three. Same
    order as RULES in Fork.tsx, so a post is one colour in both views. */
-.fg-remark:nth-child(5n + 1) { border-left-color: var(--guide-gold); }
-.fg-remark:nth-child(5n + 2) { border-left-color: var(--guide-crimson); }
-.fg-remark:nth-child(5n + 3) { border-left-color: var(--guide-green); }
-.fg-remark:nth-child(5n + 4) { border-left-color: var(--guide-purple); }
-.fg-remark:nth-child(5n + 5) { border-left-color: var(--guide-blue); }
+/* The phone list's sections (Allegra, 2026-12-07): the fork's branch names and gold
+   description boxes, then the posts. Same type as the fork's (`.fg-fork-label`,
+   `.fg-fork-about`). */
+.fg-remark-sections { display: flex; flex-direction: column; gap: 2.5em; margin-top: 2em; } /* a little room under the page title (2026-12-07) */
+.fg-section-label {
+  font-family: var(--font-arvo), sans-serif;
+  font-weight: 700;
+  font-size: 1.35em; /* a few pt bigger than the tree's 1.1 (2026-12-07); description 1.05, title 1.3 as the tree */
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 0.4em;
+}
+.fg-section-about {
+  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
+  font-size: 1.05em;
+  width: fit-content;
+  background: color-mix(in srgb, var(--guide-gold) 15%, var(--background));
+  padding: 0.1em 0.3em;
+  margin: 0 0 1.2em;
+}
+/* "Coming soon!" under a section with no posts yet, in the list and the fork. */
+.fg-coming-soon {
+  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1.15em;
+  margin: 0;
+}
+/* Each post's colour is set inline (guide/page.tsx, lib/categories.ts): by its place
+   in the whole guide, so it matches the fork even now the list is in sections. */
 
 /* The bare `h2` rule above already sets 1.5em, which is the blog's own heading scale
    and the right size here — so only family, weight and margins are restated. 600
@@ -236,6 +272,7 @@ blockquote {
    by colour. */
 .fg-remark-title {
   font-family: var(--font-garamond), Garamond, "Times New Roman", serif; /* (2026-12-02) */
+  font-size: 1.3em; /* an h3 now, under its section's h2; the tree's title size (2026-12-07) */
   font-weight: 600;
   line-height: 1.2;
   margin: 0 0 0.3em;
@@ -321,8 +358,10 @@ blockquote {
 .fg-logo-link { width: 100%; max-width: 8rem; aspect-ratio: 392 / 640; }
 /* HoverBlob fills its parent, so each linked drawing gets a definite box; the aspect
    ratios are the files' own (1064x866 and 328x479). */
-.fg-mouse { width: 75%; max-width: 7rem; aspect-ratio: 1064 / 866; }
-.fg-face { width: 48%; max-width: 4.5rem; aspect-ratio: 328 / 479; } /* a little bigger (Allegra, 2026-12-01) */
+.fg-mouse { width: 75%; max-width: 7rem; aspect-ratio: 1064 / 866;
+  margin-top: 1.5rem; } /* down a little, so the fork's handle clears "about" (Allegra, 2026-12-07) */
+.fg-face { width: 48%; max-width: 4.5rem; aspect-ratio: 328 / 479; /* a little bigger (Allegra, 2026-12-01) */
+  margin-top: 0.75rem; } /* down with the mouse, and a touch more (2026-12-07) */
 
 /* ---------------------------------------------------------------------------
    THE FORK (components/Fork.tsx): the guide page's remark list as a tree on its side,
@@ -335,11 +374,12 @@ blockquote {
   --fork-h: clamp(26rem, 66vh, 44rem);
   --fu: calc(var(--fork-h) / var(--fork-across));
   /* Where the knot's left edge sits: room on its left for Foundation's titles. */
-  --knot-x: clamp(15rem, 26%, 24rem);
+  --knot-x: clamp(17rem, 31%, 28rem); /* was clamp(15rem, 26%, 24rem); wider for full titles (Allegra, 2026-12-07) */
   position: relative;
   display: flow-root;
-  /* Room between the heading and the top tine. */
-  margin: 2.5em 0 0;
+  /* Room between the heading and the top tine. Was 2.5em; up a smidge (Allegra,
+     2026-12-07). */
+  margin: 1.75em 0 0;
   font-size: 0.8em;
 }
 /* The turned knot drawing; top, width and height set inline from the geometry. */
@@ -391,31 +431,52 @@ blockquote {
   text-transform: uppercase;
   white-space: nowrap;
   margin-bottom: 0.4em;
-  cursor: pointer;
 }
-.fg-fork-label:hover,
-.fg-fork-label[aria-expanded="true"] { color: var(--accent-secondary); transition: color 0.15s ease; }
-/* A small "v" after the branch name, so people know it opens (Allegra, 2026-12-02).
-   Drawn from two borders so it takes the label's colour, hover purple included; it
-   flips to point up while the branch's description is open. */
-.fg-fork-label::after {
-  content: "";
-  display: inline-block;
-  width: 0.38em;
-  height: 0.38em;
-  margin-left: 0.45em;
-  border-right: 0.12em solid currentColor;
-  border-bottom: 0.12em solid currentColor;
-  transform: translateY(-0.28em) rotate(45deg);
-  transition: transform 0.2s ease;
-}
-.fg-fork-label[aria-expanded="true"]::after { transform: translateY(-0.05em) rotate(-135deg); }
-/* A branch's description: the note box, pale purple (Allegra, 2026-12-01) — the same
-   strength of tint a post's note takes from its rule. Between the name and the posts. */
+/* A branch's description, always shown (Allegra, 2026-12-07): a line between the name
+   and the posts on a faint gold box, with a teeny bit of padding, hugging the text. It was the
+   pale purple note box when it dropped down; kept open, that crowded the next lane's
+   line on smaller screens. */
 .fg-fork-about {
-  --rule: var(--guide-purple);
-  background: color-mix(in srgb, var(--guide-purple) 16%, var(--background));
-  margin: 0 0 0.6em;
+  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
+  font-size: 1.05em;
+  line-height: 1.25;
+  width: fit-content;
+  max-width: 24em;
+  background: color-mix(in srgb, var(--guide-gold) 15%, var(--background));
+  padding: 0.1em 0.25em;
+  margin: -0.15em 0 0.5em;
+}
+/* On the three tines the box sits to the RIGHT of the name, on its line (Allegra,
+   2026-12-07), which saves the tines' lanes a line of height; Foundation, in its
+   narrow column, keeps it underneath. */
+.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-head {
+  display: flex;
+  align-items: center; /* see the centring note below */
+  flex-wrap: wrap; /* no room beside the name (narrow windows): the box drops under it */
+  column-gap: 0.8em;
+  row-gap: 0.25em;
+  margin-bottom: 0.5em;
+  align-self: stretch; /* the branch's full width, so a short box isn't pushed under */
+}
+.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-about { margin: 0; max-width: none; }
+/* The slot decides beside-or-under: it stays beside the name while 15em of room is
+   left there, filling the rest of the line; the box inside still hugs its text, and
+   wraps onto a second line within the slot if it must. */
+.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-about-slot { flex: 1 1 15em; }
+.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-label { margin: 0; }
+/* CENTRING THE BOX ON THE NAME (Allegra, 2026-12-07). `align-items: center` centres
+   the two LINE BOXES, but Arvo's capitals sit high in theirs, so the box looked low.
+   Fixed line heights make the fonts' spacing the same in every browser (`normal`
+   varies), and the box is nudged up by what that leaves: measured in a screenshot,
+   the box's middle and the name's capitals' middle then agree within a quarter of a
+   pixel. Works in any browser (no `text-box`, which older Safari lacks). Retune `top`
+   if a font, size or padding here changes. */
+.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-label { line-height: 1; }
+.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-about {
+  line-height: 1.25;
+  padding: 0.12em 0.3em;
+  position: relative;
+  top: -0.045em;
 }
 
 /* The bare `ul` rule above is unlayered, so markers and padding go explicitly. */
@@ -502,41 +563,46 @@ blockquote {
 
 /* Wide screens show the fork instead of the list. A plain rule, NOT Tailwind's
    `lg:hidden`: `.fg-remark-list { display: flex }` above is unlayered and would win. */
-@media (min-width: 1024px) {
-  .fg-remark-list { display: none; }
+@media (min-width: 1120px) { /* the guide page's `fork` switch */
+  .fg-remark-sections { display: none; }
 }
 
 /* ---------------------------------------------------------------------------
-   The bottom-right buttons (components/ActionButtons.tsx). The signup's own button
-   style (EmailSignup.tsx), each in its own colour via --btn.
+   SUBSCRIBE (components/Subscribe.tsx): a button pinned top-right at every size;
+   the form drops under it.
    --------------------------------------------------------------------------- */
-.fg-actions { display: flex; flex-direction: column; align-items: flex-end; }
-.fg-actions-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
-.fg-action,
-.fg-action:link,
-.fg-action:visited {
+.fg-subscribe-corner {
+  /* At the top-right of the PAGE: it scrolls away with it, never floating over the
+     text (Allegra, 2026-12-07). top/right from Sidebar.tsx, per page. */
+  position: absolute;
+  z-index: 6;
+}
+.fg-subscribe-corner > .fg-action { display: block; margin-left: auto; }
+/* Phones: the same button, at the end of the header's menu, in its flow; the form
+   drops under it, over the page. */
+.fg-subscribe-corner.fg-subscribe-inline { position: relative; }
+.fg-subscribe-inline .fg-actions-form { position: absolute; right: 0; top: 100%; }
+.fg-subscribe-inline .fg-action { font-weight: 400; }
+.fg-subscribe-corner .fg-actions-form { margin-top: 0.5rem; }
+/* The button: solid purple, white text (Allegra, 2026-12-07), a smidge smaller than
+   the old bottom-right one (was clamp(0.9167rem, 1vw, 1.1667rem), padding
+   0.35rem 0.75rem). */
+.fg-action {
   font-family: var(--font-arvo), sans-serif;
-  font-size: clamp(0.9167rem, 1vw, 1.1667rem);
+  font-size: clamp(0.85rem, 0.9vw, 1.05rem);
   font-weight: 400;
-  /* Black text (Allegra), so the fill is the palette colour LIGHTENED toward white
-     to keep it readable; the border keeps the full colour. */
-  color: #000;
-  background: color-mix(in srgb, var(--btn) 55%, #fff);
-  border: 1.5px solid var(--btn);
+  color: #fff;
+  background: var(--guide-purple);
+  border: 2.5px solid #000; /* thick black (Allegra, 2026-12-07) */
   border-radius: 6px;
-  padding: 0.35rem 0.75rem;
+  padding: 0.3rem 0.65rem;
   cursor: pointer;
-  text-decoration: none;
   transition: opacity 0.15s ease;
 }
 .fg-action:hover { opacity: 0.85; }
 
-/* The gumdrop (components/Gumdrop.tsx). Inline: beside Subscribe, centred on the
-   button. Corner: mirrors where it sat in the left column (centred in --left-col,
-   2.5rem up from the bottom), now from the right. */
-/* `top: -0.5rem`: lifted (1rem, then back down to 0.5rem), so there's room under its "mischief" label (Allegra,
-   2026-12-02). A lift rather than a margin, so the Subscribe button doesn't move. */
-.fg-gumdrop-inline { position: relative; top: -0.5rem; width: 2.5rem; height: 2.5rem; align-self: center; margin-right: 2.4rem; }
+/* The gumdrop (components/Gumdrop.tsx), on every page: mirrors where it sat in the
+   left column (centred in --left-col, 2.5rem up from the bottom), now from the right. */
 .fg-gumdrop-corner {
   position: fixed;
   right: calc(var(--left-col) / 2 - 1.25rem);
@@ -554,10 +620,15 @@ blockquote {
 .fg-actions-form.open { grid-template-rows: 1fr; }
 .fg-actions-form-clip { overflow: hidden; min-height: 0; }
 .fg-actions-form-inner {
-  width: 15rem; max-width: 100%; padding: 0.6rem 0.8rem 0.9rem;
-  /* Solid, so a tine running down behind it doesn't show through the form. */
+  width: 15rem; max-width: calc(100vw - 2rem); padding: 0.6rem 0.8rem 0.9rem;
+  /* Solid, so the page under it doesn't show through; an edge, since it now drops
+     over the page rather than sitting in empty space. */
   background: var(--background);
+  border: 1.5px solid var(--guide-purple);
+  border-radius: 6px;
 }
+/* The clip hides the box while closed; when open, let nothing of it be cut off. */
+.fg-actions-form.open .fg-actions-form-clip { overflow: visible; }
 
 /* Author chips in a fork note: the reader's byline chip (`.chip.curator-byline` in
    curation_mechanisms/ui/src/viewer.css): a jade pill, uppercase, tracked. */
@@ -578,10 +649,6 @@ blockquote {
 a.fg-chip, a.fg-chip:visited { color: #000; text-decoration: none; }
 a.fg-chip:hover { color: var(--accent-secondary); }
 
-/* The buttons' place: pinned bottom-right on wide screens (page.tsx). */
-@media (min-width: 1024px) {
-  .fg-actions-dock { position: fixed; right: 1.5rem; bottom: 1.25rem; z-index: 5; }
-}
 
 
 /* /contributors: a row of pictures, each with its name under it. */
@@ -600,6 +667,12 @@ a.fg-chip:hover { color: var(--accent-secondary); }
   .fg-contributors { padding-left: calc((25vw - var(--left-col) + 1.5rem) * 1 / 3); } /* then halved */
 }
 .fg-contributor { display: flex; flex-direction: column; align-items: center; margin: 0; }
+.fg-contributor-text { display: flex; flex-direction: column; align-items: center; }
+/* PHONE LAYOUT (below the `lg` switch): the contributors in one column down the
+   page, each still its picture with the name under it (Allegra, 2026-12-07). */
+@media (max-width: 1023.98px) {
+  .fg-contributors { flex-direction: column; align-items: flex-start; gap: 2.5rem; }
+}
 /* Arriving from a byline chip in the reader (`/contributors/#allegra`): a gold blob
    appears behind the contributor and fades away (Allegra, 2026-12-02: gold, and the
    SAME blob as the sidebar's hover — flat colour at 25%, no gradient). Its shape is
@@ -649,6 +722,22 @@ a.fg-chip:hover { color: var(--accent-secondary); }
   text-align: center;
 }
 .fg-contributor-name:hover { color: var(--accent-secondary); }
+/* A linked name says so with a thick gold stroke under it, the gold of the
+   highlight that greets a contributor arriving from a reader byline (Allegra,
+   2026-12-07; a drawn box-and-arrow icon, a text ↗ and a soft underline were tried
+   first). A background band rather than text-decoration, so it can sit low and wide
+   behind the descenders like a marker stroke; it deepens on hover. An unlinked name
+   is a <span> with the same class, so this is scoped to <a>. */
+a.fg-contributor-name {
+  background-image: linear-gradient(color-mix(in srgb, var(--guide-gold) 55%, transparent),
+                                    color-mix(in srgb, var(--guide-gold) 55%, transparent));
+  background-repeat: no-repeat;
+  background-size: 100% 0.35em;
+  background-position: 0 100%;
+  padding: 0 0.1em 0.1em; /* room below the letters for the stroke to sit in */
+  transition: background-size 0.15s;
+}
+a.fg-contributor-name:hover { background-size: 100% 0.6em; }
 
 /* ---------------------------------------------------------------------------
    The splash page (app/page.tsx) — the title, then three drawings in a rough
