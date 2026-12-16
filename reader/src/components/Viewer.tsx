@@ -16,6 +16,7 @@ import { GuideLogo } from './GuideLogo'
 import { ContributorChip } from './ContributorChip'
 import { DrivableDrawing } from './DrivableDrawing'
 import { Subscribe } from './Subscribe'
+import { useReadTracking } from '../readTracking'
 import gumdropUrl from '../assets/gumdrop_red.png'
 import type { ReadArtifact, ReadGraph } from '../types'
 // Name -> remark id, for readable `?open=` links. Hand-written, and the one place a
@@ -356,6 +357,12 @@ export default function Viewer() {
   }, [model])
 
   const artifact = graph?.artifacts.find((a) => a.id === detailCurrent) ?? null
+  // Reading depth for the open remark (readTracking.ts). By its public NAME, so the
+  // dashboard reads `read/the-cognitives/time-03m`; a remark with no name in
+  // remarkSlugs.json is not tracked. Sends nothing unless count.js loaded, which only
+  // viewer/index.html does — so never in the curator, on localhost, or under DNT/GPC.
+  const proseRef = useRef<HTMLElement | null>(null)
+  useReadTracking(artifact ? REMARK_NAMES[artifact.id] ?? null : null, proseRef)
   // What SideCard is showing: the top of its stack. Null when the stack is empty, which
   // is also when the card isn't rendered at all.
   const cardId = cardStack[cardStack.length - 1] ?? null
@@ -441,7 +448,7 @@ export default function Viewer() {
                     margin column instead (viewer.css). */}
                 {profile.subscribe && <Subscribe />}
               </div>
-              <article className="tp-prose">
+              <article className="tp-prose" ref={proseRef}>
                 {/* Always ONE of these while a remark is open, not just once the trail
                     is two deep — clicking the header title was the only way back to
                     RemarkList otherwise, and that affordance isn't obvious on its own. */}
