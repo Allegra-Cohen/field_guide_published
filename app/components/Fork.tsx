@@ -4,9 +4,10 @@ import { useState } from "react";
 import type { Category, FieldGuideEntry } from "@/lib/field-guide";
 import { handLine } from "@/lib/handLine";
 import { OpenIcon } from "./OpenIcon";
+import { CATEGORY_LABELS, ruleColour } from "@/lib/categories";
 import { ART_H, ART_W, BRANCH_ENDS, BRANCH_JOINS, FORK_ACROSS, JOIN_Y, LANES, TRUNK } from "@/lib/forkGeometry";
 
-// THE FORK: the remark list as a tree, desktop only (≥1024px; phones keep the list).
+// THE FORK: the remark list as a tree, desktop only (≥1120px; phones keep the list).
 // Allegra's mockups, 2026-12-01; plan in field_guide/development/FORK_LIST_PLAN.md.
 //
 // ON ITS SIDE, LIKE A TIMELINE (Allegra, 2026-12-02): the same tree as before (the
@@ -71,26 +72,10 @@ const PLACE: Record<Category, React.CSSProperties> = {
   foundational: { position: "relative", marginTop: under(ART_TOP + TRUNK.x, TRUNK.t),
     maxWidth: "calc(var(--knot-x) - 1.5em)" },
 };
-// Each branch's name, and the line that slides open under it when it's clicked — the
-// same dropdown as a post's note (Allegra's words, 2026-12-01).
-const LABELS: Record<Category, { name: string; about: string }> = {
-  information: { name: "Information", about: "How we learn and understand complicated problems." },
-  coordination: { name: "Coordination", about: "How we coordinate to solve problems." },
-  "human-condition": { name: "Human condition", about: "How we relate to ourselves and others." },
-  foundational: { name: "Foundation", about: "Vocabulary, theory and the foundations of cognition." },
-};
-
-// The Guide's palette (app/palette.css), cycled by the post's place in the whole guide
-// (oldest first) — the same cycle as the phone list's `.fg-remark:nth-child`, so a post
-// has the same colour in both.
-const RULES = ["var(--guide-gold)", "var(--guide-crimson)", "var(--guide-green)",
-  "var(--guide-purple)", "var(--guide-blue)"];
-
 export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
   const [open, setOpen] = useState<string | null>(null);
-  const toggle = (key: string) => setOpen((o) => (o === key ? null : key));
 
-  const colour = new Map(entries.map((e, i) => [e.slug, RULES[i % RULES.length]]));
+  const colour = new Map(entries.map((e, i) => [e.slug, ruleColour(i)]));
   const byBranch = (c: Category) => entries.filter((e) => e.category === c);
   // Room under the BOTTOM tine for its label and posts (one line each), so they never
   // hang past the box. Foundation is in the flow and takes its own room.
@@ -100,23 +85,16 @@ export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
     const posts = byBranch(c);
     return (
       <div key={c} className="fg-fork-branch" data-branch={c} style={PLACE[c]}>
-        {/* The branch name opens its description, the same way a title opens its note.
-            Shares the one `open` slot (key "branch:<category>"), so one thing is open at
-            a time across the whole fork. */}
-        <span role="button" tabIndex={0} className="fg-fork-label"
-              aria-expanded={open === `branch:${c}`}
-              onClick={() => toggle(`branch:${c}`)}
-              onKeyDown={(ev) => {
-                if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(`branch:${c}`); }
-              }}>
-          {LABELS[c].name}
-        </span>
-        <div className={`fg-fork-note-wrap${open === `branch:${c}` ? " open" : ""}`}
-             aria-hidden={open !== `branch:${c}`}>
-          <div className="fg-fork-note-clip">
-            <div className="fg-fork-note fg-fork-about">{LABELS[c].about}</div>
-          </div>
+        {/* The branch name, with its description always shown under it (Allegra,
+            2026-12-07; it used to be a dropdown under a "v"). On a faint gold box,
+            to the RIGHT of the name on the three tines, under it on Foundation
+            (globals.css `.fg-fork-head`). */}
+        <div className="fg-fork-head">
+          <span className="fg-fork-label">{CATEGORY_LABELS[c].name}</span>
+          <div className="fg-fork-about-slot"><div className="fg-fork-about">{CATEGORY_LABELS[c].about}</div></div>
         </div>
+        {/* An empty branch says so, as the phone list does (Allegra, 2026-12-07). */}
+        {posts.length === 0 && <p className="fg-coming-soon">Coming soon!</p>}
         {posts.length > 0 && (
           <ul className="fg-fork-posts">
             {posts.map((e) => {
@@ -134,13 +112,15 @@ export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
                         the icon; the first span carries the whole title for screen
                         readers (aria-label) and the keyboard. */}
                     {(() => {
-                      const cut = e.short.lastIndexOf(" ");
-                      const head = cut < 0 ? "" : e.short.slice(0, cut + 1);
-                      const last = cut < 0 ? e.short : e.short.slice(cut + 1);
+                      // The FULL title, as in the list (Allegra, 2026-12-07; it was the
+                      // frontmatter's `short:`, which nothing on the page uses now).
+                      const cut = e.title.lastIndexOf(" ");
+                      const head = cut < 0 ? "" : e.title.slice(0, cut + 1);
+                      const last = cut < 0 ? e.title : e.title.slice(cut + 1);
                       const press = () => setOpen(isOpen ? null : e.slug);
                       return (<>
                         <span role="button" tabIndex={0} className="fg-fork-title" aria-expanded={isOpen}
-                              aria-label={e.short} title={e.title} onClick={press}
+                              aria-label={e.title} onClick={press}
                               onKeyDown={(ev) => {
                                 if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); press(); }
                               }}>
@@ -148,7 +128,7 @@ export function Fork({ entries }: { entries: FieldGuideEntry[] }) {
                         </span>
                         <span className="fg-fork-tail">
                           <span className="fg-fork-title" aria-hidden="true" aria-expanded={isOpen}
-                                title={e.title} onClick={press}>{last}</span>
+                                onClick={press}>{last}</span>
                           {e.href && (
                             <a className="fg-fork-open" href={e.href} aria-label={`Read ${e.title}`}>
                               <OpenIcon />

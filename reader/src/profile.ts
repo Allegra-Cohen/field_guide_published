@@ -62,6 +62,12 @@ export type Profile = {
    * contributor keyed by the same handle (lib/contributors.ts over there).
    */
   contributorsHref: string | null
+  /**
+   * The Subscribe button, top-right as on every page of the published site
+   * (components/Subscribe.tsx). Added 2026-12-07. Off in the guide's own reader (the
+   * curator app has no mailing list); on in the published build.
+   */
+  subscribe: boolean
 }
 
 export const profile: Profile = {
@@ -71,4 +77,5 @@ export const profile: Profile = {
   graphSource: 'api',
   fullText: true,
   contributorsHref: null,
+  subscribe: false,
 }

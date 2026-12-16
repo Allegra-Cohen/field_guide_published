@@ -15,6 +15,8 @@ import RemarkList from './RemarkList'
 import { GuideLogo } from './GuideLogo'
 import { ContributorChip } from './ContributorChip'
 import { DrivableDrawing } from './DrivableDrawing'
+import { Subscribe } from './Subscribe'
+import { useReadTracking } from '../readTracking'
 import gumdropUrl from '../assets/gumdrop_red.png'
 import type { ReadArtifact, ReadGraph } from '../types'
 // Name -> remark id, for readable `?open=` links. Hand-written, and the one place a
@@ -355,6 +357,12 @@ export default function Viewer() {
   }, [model])
 
   const artifact = graph?.artifacts.find((a) => a.id === detailCurrent) ?? null
+  // Reading depth for the open remark (readTracking.ts). By its public NAME, so the
+  // dashboard reads `read/the-cognitives/time-03m`; a remark with no name in
+  // remarkSlugs.json is not tracked. Sends nothing unless count.js loaded, which only
+  // viewer/index.html does — so never in the curator, on localhost, or under DNT/GPC.
+  const proseRef = useRef<HTMLElement | null>(null)
+  useReadTracking(artifact ? REMARK_NAMES[artifact.id] ?? null : null, proseRef)
   // What SideCard is showing: the top of its stack. Null when the stack is empty, which
   // is also when the card isn't rendered at all.
   const cardId = cardStack[cardStack.length - 1] ?? null
@@ -428,14 +436,19 @@ export default function Viewer() {
         {error && <p className="error">{error}</p>}
 
         {artifact && diagram ? (
-          <div className="tp-layout">
+          <div className={`tp-layout${profile.subscribe ? ' tp-with-subscribe' : ''}`}>
             <div className="tp-reading-col">
               {/* The Guide's logo, top of the left (footnote) column: the way back to
                   the remark list. Replaces "← Back to the Guide" (2026-12-01). */}
               <div className="tp-logo-cell">
                 <GuideLogo href={profile.remarkListHref} onHome={goHome} />
+                {/* Subscribe, top-right as on the rest of the site (Subscribe.tsx). In
+                    the logo's row: on narrow screens it sits level with the logo, at the
+                    right, and scrolls away with the text; wide, it is pinned over the
+                    margin column instead (viewer.css). */}
+                {profile.subscribe && <Subscribe />}
               </div>
-              <article className="tp-prose">
+              <article className="tp-prose" ref={proseRef}>
                 {/* Always ONE of these while a remark is open, not just once the trail
                     is two deep — clicking the header title was the only way back to
                     RemarkList otherwise, and that affordance isn't obvious on its own. */}

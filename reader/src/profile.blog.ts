@@ -33,4 +33,5 @@ export const profile: Profile = {
   // The seventh (2026-12-02). Its reason: only the published site HAS a contributors
   // page, so only here can a byline chip go to its author.
   contributorsHref: '/contributors/',
+  subscribe: true,
 }
