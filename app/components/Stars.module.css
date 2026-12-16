@@ -1,0 +1,19 @@
+/* Moved unchanged from the game's winner screen (app/game/nye.module.css). */
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fffbe8;
+  box-shadow: 0 0 4px 1px rgba(255, 248, 220, 0.6);
+  animation-name: twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star { animation: none; }
+}

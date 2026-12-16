@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HoverBlob } from "@/app/components/HoverBlob";
 import { VisitCounter } from "@/app/components/VisitCounter";
+import { GameButton } from "@/app/components/GameButton";
 import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 
 /* ── The splash page (Allegra, 2026-12-02) ─────────────────────────────────────
@@ -62,6 +63,9 @@ export default function SplashPage() {
       <h1 className="landing-title">
         The Field Guide to Thinking for Ourselves<br />in the Age of AI
       </h1>
+
+      {/* The current seasonal game, if one is running (lib/seasonal.ts). */}
+      <GameButton />
 
       {/* The triangle: the guide at the apex, the other two below it. A <nav> because
           on this page these three links are the entire navigation. */}

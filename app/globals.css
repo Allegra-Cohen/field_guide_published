@@ -731,3 +731,38 @@ a.fg-chip:hover { color: var(--accent-secondary); }
   margin-top: calc(-1 * var(--lp-lift));
   margin-bottom: var(--lp-lift);
 }
+
+/* The seasonal game's button (GameButton.tsx), between the title and the triangle
+   (Allegra, 2026-12-16). Midnight blue and stars from the game's winner screen; the
+   glow pulses. */
+.game-button {
+  position: relative; /* holds the stars */
+  overflow: hidden;
+  display: inline-block;
+  padding: 0.7em 1.6em;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 50% 30%, #1b2a5c 0%, #0d1638 60%, #070b22 100%);
+  color: #fff8ed;
+  font-family: var(--font-arvo), serif;
+  font-size: var(--lp-label);
+  white-space: nowrap;
+  text-decoration: none;
+  animation: game-button-in 0.8s ease, game-button-pulse 3s ease-in-out 0.8s infinite;
+}
+.game-button-label { position: relative; } /* above the stars */
+.game-button:hover { text-decoration: underline; }
+.game-button:focus-visible { outline: 3px solid var(--guide-gold); outline-offset: 3px; }
+@keyframes game-button-in { from { opacity: 0; } }
+@keyframes game-button-pulse {
+  0%, 100% { box-shadow: 0 0 6px 1px rgba(255, 244, 214, 0.35); }
+  50% { box-shadow: 0 0 22px 6px rgba(255, 244, 214, 0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-button { animation: none; box-shadow: 0 0 12px 3px rgba(255, 244, 214, 0.5); }
+}
+
+/* /game/ after a game has ended (GameGate.tsx): the signup form, centred — its label,
+   its fields, the Subscribe button and the thank-you line. */
+.game-ended { text-align: center; }
+.game-ended form > div { margin-inline: auto; }
+.game-ended button[type="submit"] { align-self: center; }
