@@ -1,7 +1,6 @@
-import { Sidebar } from "@/app/components/Sidebar";
 import { Headshot } from "@/app/components/Headshot";
 import { CONTRIBUTORS } from "@/lib/contributors";
-import { CornerGumdrop } from "@/app/components/Gumdrop";
+import { CornerMischief } from "@/app/components/Mischief";
 
 // Contributors: pictures and names for now (Allegra, 2026-12-01). The full page, with
 // spotlight interviews, is ROADMAP step 6. The list lives in lib/contributors.ts.
@@ -9,15 +8,12 @@ export const metadata = { title: "Contributors", alternates: { canonical: "/cont
 
 export default function ContributorsPage() {
   return (
-    <div className="grid grid-cols-1 max-lg:content-start lg:grid-cols-[var(--left-col)_minmax(0,1fr)] min-h-screen">
-      <Sidebar />
-      {/* The SAME frame as /about: its top and left padding, so the heading sits in the
-          same place on both pages. The pictures are indented further (globals.css). */}
-      <main className="pt-2 pb-8 px-6 lg:py-12 lg:pr-12 lg:pl-[calc((25vw-var(--left-col)+1.5rem)*1/3)]">
-        <h1 style={{ fontFamily: "var(--font-arvo)", marginTop: "clamp(0.5rem, 1.5vw, 2rem)" }}
-            className="text-4xl font-bold mb-8">
-          Contributors
-        </h1>
+    <>
+      {/* The same frame as /about (.page-frame, globals.css). */}
+      <main className="page-frame pt-4 pb-8 lg:pt-8 lg:pb-12">
+        {/* No visible title (Allegra, 2026-12-21): the purple "Contributors" in the
+            menu says where you are. Kept for screen readers and search engines. */}
+        <h1 className="sr-only">Contributors</h1>
         <ul className="fg-contributors">
           {CONTRIBUTORS.map((c) => (
             <li key={c.name} id={c.handle.toLowerCase()} className="fg-contributor">
@@ -34,7 +30,7 @@ export default function ContributorsPage() {
           ))}
         </ul>
       </main>
-      <CornerGumdrop />
-    </div>
+      <CornerMischief />
+    </>
   );
 }

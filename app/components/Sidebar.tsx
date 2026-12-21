@@ -4,7 +4,7 @@ import { SubscribeCorner } from "./Subscribe";
 
 // The left column, on every page (Allegra's mockup, 2026-12-01): the Guide logo, the
 // mouse (→ /about, blue blob), the face (→ /contributors, purple blob). The red
-// gumdrop used to be parked at the bottom; it moved to the right (Gumdrop.tsx,
+// gumdrop used to be parked at the bottom; it moved to the right (now the mouse, Mischief.tsx;
 // 2026-12-02).
 //
 // PHONES (<1024px; on the guide page <1120px, its `fork` switch in globals.css) take the blog's approach (its LeftMargin.tsx): the drawings go, the

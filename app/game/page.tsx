@@ -1,4 +1,3 @@
-import { Sidebar } from "@/app/components/Sidebar";
 import { MatchingGame } from "./MatchingGame";
 import { GameGate } from "./GameGate";
 import { VisitCounter } from "@/app/components/VisitCounter";
@@ -14,14 +13,13 @@ export const metadata = {
 
 export default function NyePage() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[var(--left-col)_minmax(0,1fr)] min-h-screen">
-      <Sidebar />
-      <main className="py-6 px-4 lg:py-10 lg:px-8">
+    <>
+      <main className="page-frame pt-4 pb-8 lg:pt-8 lg:pb-12">
         <VisitCounter />
         <GameGate>
           <MatchingGame />
         </GameGate>
       </main>
-    </div>
+    </>
   );
 }

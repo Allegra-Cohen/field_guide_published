@@ -8,8 +8,18 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 
 const SPEED = 6 // pixels per frame
 
-// Elements the gumdrop can knock down
-const HIT_SELECTOR = 'main p, main h1, main h2, main h3, main li, .fg-sidebar-item, .drivable-target'
+// Elements the mischief mouse can knock down: "basically everything should be
+// smackable" (Allegra, 2026-12-21). The page's text and pictures, and the masthead
+// piece by piece (logo, both title lines, tagline, each menu link, the game button,
+// Subscribe); the gold bar itself stays up so the links fall out of it. Each piece
+// falls on its own, so nothing listed here should contain another listed thing.
+const HIT_SELECTOR = [
+  'main p', 'main h1', 'main h2', 'main h3', 'main li',
+  '.front-thumb', '.front-latest-title', '.front-box',
+  '.masthead-logo', '.masthead-title-main', '.masthead-title-sub', '.masthead-tagline',
+  '.masthead-menu-item', '.game-button', '.masthead-subscribe',
+  '.drivable-target',
+].join(', ')
 
 const COLLISION_PADDING = -35 // negative = rects must overlap by this many px before triggering
 

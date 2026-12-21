@@ -4,7 +4,7 @@ import { VisitCounter } from "@/app/components/VisitCounter";
 import { OpenIcon } from "@/app/components/OpenIcon";
 import { Fork } from "@/app/components/Fork";
 import { CATEGORY_LABELS, LIST_ORDER, ruleColour } from "@/lib/categories";
-import { CornerGumdrop } from "@/app/components/Gumdrop";
+import { CornerMischief } from "@/app/components/Mischief";
 import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 
 // The guide: the remark list. MOVED FROM THE BLOG's /field-guide (step 2.2 of the site
@@ -101,7 +101,7 @@ export default function GuidePage() {
         )}
       </main>
       {/* Subscribe is top-right now (Sidebar.tsx); the gumdrop has the corner. */}
-      <CornerGumdrop switchAt="fork" />
+      <CornerMischief switchAt="fork" />
     </div>
   );
 }

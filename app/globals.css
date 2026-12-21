@@ -601,15 +601,17 @@ blockquote {
 }
 .fg-action:hover { opacity: 0.85; }
 
-/* The gumdrop (components/Gumdrop.tsx), on every page: mirrors where it sat in the
-   left column (centred in --left-col, 2.5rem up from the bottom), now from the right. */
-.fg-gumdrop-corner {
+/* Mischief (components/Mischief.tsx): the mouse, pinned to the window's bottom-right
+   on every page (desktop). 1.25rem from the edge (Allegra, 2026-12-21). */
+.fg-mischief-corner {
   position: fixed;
-  right: calc(var(--left-col) / 2 - 1.25rem);
+  right: 1.25rem;
   bottom: 2.5rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  z-index: 5;
+  width: 4rem;
+  height: 4rem;
+  /* Above everything, the masthead menu (z-index 6) included: this box is the stacking
+     context the driven mouse lives in, so its own z-index 10 can't escape it. */
+  z-index: 20;
 }
 
 .fg-actions-form {
@@ -655,16 +657,12 @@ a.fg-chip:hover { color: var(--accent-secondary); }
 .fg-contributors {
   list-style: none;
   padding-left: 0;
-  margin: 0;
+  /* Space under the menu now the page has no visible title; the pictures start at
+     the logo's left edge (.page-frame), no extra indent (Allegra, 2026-12-21). */
+  margin: 2.5rem 0 0;
   display: flex;
   flex-wrap: wrap;
   gap: 2.5rem;
-}
-/* The pictures (not the heading) indented by /about's left margin (Allegra,
-   2026-12-01). Here, not as a Tailwind class: the unlayered `padding-left: 0` above
-   would beat a layered utility. */
-@media (min-width: 1024px) {
-  .fg-contributors { padding-left: calc((25vw - var(--left-col) + 1.5rem) * 1 / 3); } /* then halved */
 }
 .fg-contributor { display: flex; flex-direction: column; align-items: center; margin: 0; }
 .fg-contributor-text { display: flex; flex-direction: column; align-items: center; }
@@ -740,89 +738,45 @@ a.fg-contributor-name {
 a.fg-contributor-name:hover { background-size: 100% 0.6em; }
 
 /* ---------------------------------------------------------------------------
-   The splash page (app/page.tsx) — the title, then three drawings in a rough
-   triangle, and nothing else. One screen, no scroll. COPIED from the blog's
-   `.landing-*` rules (blog/app/globals.css), minus the eye; see the reasoning there.
-   Each size is a min() of a viewport-HEIGHT and a viewport-WIDTH share, so whichever
-   dimension is scarcer limits the picture (phones included).
+   The front page (app/page.tsx), the magazine splash (Allegra's mockup, 2026-12-21):
+   game button, THE LATEST, then SPOTLIGHTS | WHAT WE'RE READING. Inside .page-frame.
+   Sizes are in em off the body text, which already scales with the window. Replaced
+   the 2026-12-02 title-and-triangle splash (`.landing-*`, deleted).
    --------------------------------------------------------------------------- */
-.landing {
-  /* Two lines, each kept on one line: "…Thinking for Ourselves" is the long one. */
-  --lp-title: clamp(1.4rem, 4.2vw, 4rem);
-  /* Heights, not widths: the head and the face are tall, the mouse is wide. */
-  /* These size the SLOTS, and so where everything sits — the blog's numbers. */
-  --lp-apex-h: min(30vh, 40vw);
-  --lp-foot-h: min(22vh, 28vw);
-  /* The drawings are drawn smaller INSIDE their slots, so they shrink in place and
-     nothing moves (Allegra, 2026-12-02: "just smaller, everything stays in the same
-     location"). */
-  --lp-icon-scale: 0.75;
-  --lp-spread: min(10vw, 16rem);
-  /* The blog's size + 2pt (Allegra, 2026-12-02). */
-  --lp-label: calc(clamp(0.9rem, 1.3vw, 1.35rem) + 2pt);
-
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: min(5vh, 3rem);
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 2rem 1.5rem;
-}
-.landing-title {
-  font-family: var(--font-arvo), sans-serif;
-  font-size: var(--lp-title);
+.front { padding-top: 1.5em; padding-bottom: 3em; }
+.front-section { margin-top: 1.5em; }
+.front-heading {
+  font-family: var(--font-arvo), serif;
   font-weight: 700;
-  line-height: 1.15;
-  text-align: center;
-  margin: 0;
+  font-size: 1.1em;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 0 1.5em; /* was 0.6em (Allegra, 2026-12-21: a little more air) */
 }
-.landing-triangle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: min(3vh, 1.5rem);
-}
-.landing-base {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: var(--lp-spread);
-}
-.landing-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35em;
+/* Thumbnail left, title + note right; stacked on phones. */
+.front-latest-body { display: grid; grid-template-columns: 1fr; gap: 1em 1.5em; align-items: start; }
+@media (min-width: 48rem) { .front-latest-body { grid-template-columns: 51% 1fr; } } /* was 55% (Allegra, 2026-12-21: text a bit wider) */
+/* Cropped to the card's diagram: the box's shape and the image's scale/offset are set
+   inline by page.tsx from lib/thumbCrop.ts. */
+.front-thumb { display: block; overflow: hidden; }
+.front-thumb img { display: block; max-width: none; height: auto; }
+.front-latest-title {
+  display: block;
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
   text-decoration: none;
 }
-/* HoverBlob fills its parent, so the parent needs a definite size: the height from
-   the variables, the width from `aspect-ratio` (set per drawing in page.tsx). */
-.landing-art { display: block; height: var(--lp-foot-h); }
-/* Shrinks the drawing and its hover blob together, about the slot's centre. */
-.landing-art > * { transform: scale(var(--lp-icon-scale)); }
-.landing-apex { height: var(--lp-apex-h); }
-.landing-foot { height: var(--lp-foot-h); }
-/* Each slot's height, for its label below. */
-.landing-item:has(.landing-apex) { --lp-slot: var(--lp-apex-h); }
-.landing-item:has(.landing-foot) { --lp-slot: var(--lp-foot-h); }
-.landing-label {
-  font-family: var(--font-arvo), serif; /* Arvo, like the sidebar's labels (2026-12-02) */
-  font-size: var(--lp-label);
-  line-height: 1.2;
-  text-align: center;
-  /* Up by the empty space the shrunk drawing leaves under it, so the name sits just
-     under its drawing (Allegra, 2026-12-02). The same amount back as margin-bottom,
-     so the item's height — and so everything else's position — doesn't change. */
-  --lp-lift: calc(var(--lp-slot, 0px) * (1 - var(--lp-icon-scale)) / 2);
-  margin-top: calc(-1 * var(--lp-lift));
-  margin-bottom: var(--lp-lift);
-}
+.front-latest-title:hover { color: var(--guide-purple); }
+.front-latest-intro p { margin: 0.5em 0 0; }
+/* The two lower sections side by side; stacked on phones. */
+.front-pair { display: grid; grid-template-columns: 1fr; gap: 0 3em; margin-top: 3em; } /* was 1.5em (Allegra, 2026-12-21) */
+@media (min-width: 48rem) { .front-pair { grid-template-columns: 1fr 1fr; } }
+.front-box { background: #fff; aspect-ratio: 4 / 3; }
 
-/* The seasonal game's button (GameButton.tsx), between the title and the triangle
-   (Allegra, 2026-12-16). Midnight blue and stars from the game's winner screen; the
+/* The seasonal game's button (GameButton.tsx), centred under the masthead menu on the
+   front page (Allegra, 2026-12-21; was between the old splash's title and triangle). Midnight blue and stars from the game's winner screen; the
    glow pulses. */
 .game-button {
   position: relative; /* holds the stars */
@@ -833,7 +787,7 @@ a.fg-contributor-name:hover { background-size: 100% 0.6em; }
   background: radial-gradient(ellipse at 50% 30%, #1b2a5c 0%, #0d1638 60%, #070b22 100%);
   color: #fff8ed;
   font-family: var(--font-arvo), serif;
-  font-size: var(--lp-label);
+  font-size: 1em;
   white-space: nowrap;
   text-decoration: none;
   animation: game-button-in 0.8s ease, game-button-pulse 3s ease-in-out 0.8s infinite;
@@ -855,3 +809,96 @@ a.fg-contributor-name:hover { background-size: 100% 0.6em; }
 .game-ended { text-align: center; }
 .game-ended form > div { margin-inline: auto; }
 .game-ended button[type="submit"] { align-self: center; }
+
+/* ── THE MAGAZINE MASTHEAD (components/Masthead.tsx; Allegra's mockup, 2026-12-21) ──
+   Logo + two-line title + tagline, then the gold menu bar between a blue rule (above)
+   and a purple one (below), each against a thin black line. On every page.
+   EVERYTHING HERE SCALES WITH THE WINDOW (Allegra, 2026-12-21: "like a real webpage"):
+   sizes are in vw, so the masthead is one picture that grows and shrinks as a whole;
+   the title never wraps. Floors only where text would become unreadable. */
+.masthead { width: 100%; }
+.masthead-top {
+  display: grid;
+  /* The tagline gets a fixed share of the width (the mockup's 17%), not what the
+     title leaves over — that leftover went to a sliver on some screens. */
+  grid-template-columns: auto 1fr 17vw;
+  align-items: center;
+  column-gap: 2.5vw;
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 1.6vw 6vw;
+}
+/* Width set from the drawing's own ratio (392 x 640), so the grid can't squeeze it. */
+.masthead-logo img { display: block; height: 8.5vw; width: calc(8.5vw * 392 / 640); max-width: none; }
+/* Title: the same face and weight as the pages' own <h1> ("Welcome to the Guide!"):
+   Arvo bold (Allegra, 2026-12-21; the mockup's Charter was just her mockup tool's). */
+.masthead-title {
+  display: flex; flex-direction: column;
+  color: inherit; text-decoration: none;
+  font-family: var(--font-arvo), serif; font-weight: 700;
+  line-height: 1.1; white-space: nowrap;
+}
+.masthead-title-main { font-size: 3.7vw; }
+.masthead-title-sub  { font-size: 2.15vw; padding-left: 0.3em; }
+/* Tagline: Garamond. */
+.masthead-tagline {
+  justify-self: end;
+  text-align: center;
+  font-family: var(--font-garamond), Garamond, serif;
+  font-size: 1.5vw;
+  line-height: 1.3;
+}
+.masthead-menu {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  background: #fcc864; /* the mockup's bar: a paler --guide-gold */
+  border-top: 1.5px solid #000;
+  border-bottom: 1.5px solid #000;
+  box-shadow: 0 -2.5px 0 var(--guide-blue), 0 2.5px 0 var(--guide-purple);
+  margin: 2.5px 0; /* room for the two coloured rules */
+  padding: 0.6vw 2vw;
+  font-family: var(--font-arvo), serif;
+  font-weight: 700;
+  font-size: 1.45vw; /* +2pt (Allegra, 2026-12-21) */
+  position: relative;
+  z-index: 6; /* the Subscribe form drops over the page */
+}
+.masthead-menu-item { color: #000; text-decoration: none; white-space: nowrap; }
+.masthead-menu-item:hover,
+.masthead-menu-item.is-current { color: var(--guide-purple); } /* current page: MenuLinks.tsx */
+.masthead-subscribe .fg-action { font-size: 1em; }
+/* The seasonal game button in the bar: the Subscribe button's size. */
+.masthead-game:empty { display: none; }
+/* A flex box, so the button sits at the bar's middle rather than on a text baseline. */
+.masthead-game { display: flex; align-items: center; }
+.masthead-menu .game-button { font-size: 1em; font-weight: 400; padding: 0.3em 1em; }
+/* Phones: the tagline goes under the title, spanning the row; the title gets the
+   room it gave up, so it grows. */
+@media (max-width: 56rem) {
+  .masthead-top { grid-template-columns: auto 1fr; padding: 3vw 4vw; column-gap: 3vw; }
+  .masthead-logo img { height: 13vw; width: calc(13vw * 392 / 640); }
+  .masthead-title-main { font-size: 5.4vw; }
+  .masthead-title-sub  { font-size: 3.15vw; }
+  .masthead-tagline { grid-column: 1 / -1; justify-self: center; max-width: none; margin-top: 2vw; font-size: max(0.85rem, 2.6vw); }
+  .masthead-menu { font-size: max(0.8rem, 2.4vw); padding: 1.5vw 2vw; }
+  /* The game button takes its own row under the four links + Subscribe. */
+  .masthead-menu { flex-wrap: wrap; row-gap: 1.5vw; }
+  .masthead-game { order: 10; flex-basis: 100%; display: flex; justify-content: center; }
+}
+
+/* The column every magazine page sits in: the masthead's own box (.masthead-top: the
+   same max-width and side padding at every width), so a page's left edge is the
+   logo's left edge (Allegra, 2026-12-21; replaces the sidebar grid). */
+.page-frame {
+  width: 100%;
+  max-width: 100rem;
+  margin: 0 auto;
+  padding-left: 4vw;
+  padding-right: 4vw;
+}
+@media (min-width: 56rem) { .page-frame { padding-left: 6vw; padding-right: 6vw; } }
+/* Desktop: the mischief mouse (Mischief.tsx) is pinned to the window's bottom-right;
+   the text stops short of its strip rather than running under it: its 1.25rem offset
+   + its 4rem box + a gap = 6.5rem. */
+@media (min-width: 64rem) { .page-frame { padding-right: max(6vw, 6.5rem); } }

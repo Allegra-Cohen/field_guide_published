@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Arvo, EB_Garamond } from "next/font/google";
 import "./globals.css";
+import { Masthead } from "@/app/components/Masthead";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 
 // The site's two faces. next/font downloads them AT BUILD and serves them from this
@@ -44,7 +45,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${arvo.variable} ${garamond.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Masthead />
+        {children}
+      </body>
     </html>
   );
 }
