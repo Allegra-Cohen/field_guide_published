@@ -9,11 +9,10 @@ import { DrivableDrawing } from "./DrivableDrawing";
 const BLUE = "#268eff"; // --guide-blue
 const SIZE = "4rem"; // a square box; the wide mouse sits in it with object-fit: contain
 
-/** Pinned to the window's bottom-right corner, on every page. `switchAt`: where the
- *  page's desktop layout starts; the old guide page's is `fork`. */
-export function CornerMischief({ switchAt = "lg" }: { switchAt?: "lg" | "fork" }) {
+/** Pinned to the window's bottom-right corner, on every page (desktop only). */
+export function CornerMischief() {
   return (
-    <div className={`fg-mischief-corner hidden ${switchAt === "fork" ? "fork:block" : "lg:block"}`}>
+    <div className="fg-mischief-corner hidden lg:block">
       <DrivableDrawing
         src="/drawings/about_mouse.png"
         size={SIZE}

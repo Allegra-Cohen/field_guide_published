@@ -67,17 +67,6 @@
   }
 }
 
-/* THE GUIDE PAGE'S OWN PHONE/DESKTOP SWITCH: `fork`, at 1120px (Allegra, 2026-12-07).
-   The rest of the site switches at Tailwind's `lg` (1024px), but below ~1100px the
-   guide's fork no longer fits (its branches' titles wrap into the next line), and a
-   desktop page with the list in place of the fork was one view too many. So the guide
-   page alone (guide/page.tsx, its Sidebar and gumdrop) uses `fork:` and goes to the
-   phone layout below 1120px. The plain `@media (min-width: 1120px)` rules below are
-   the same switch: keep them in step. */
-@theme {
-  --breakpoint-fork: 70rem; /* 1120px */
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -154,16 +143,6 @@ blockquote {
   opacity: 0.85;
 }
 
-/* HoverBlob's label size lives here rather than inline on the element, so the
-   stage can override it — an inline style would win over any rule. Outside the
-   stage it keeps the viewport-relative size it has always had; inside, it scales
-   like everything else, or it would be a second coordinate system sneaking back
-   in. (1.2vw at the 1440 reference = 17.28.) */
-.hover-blob-label {
-  /* +2pt (Allegra, 2026-12-02). */
-  font-size: calc(clamp(0.8rem, 1.2vw, 1.2rem) + 2pt);
-}
-
 /* ---------------------------------------------------------------------------
    /field-guide — the section index: an intro, then THE GUIDE'S OWN LIST of
    remarks, reproduced.
@@ -233,14 +212,51 @@ blockquote {
 /* The phone list's sections (Allegra, 2026-12-07): the fork's branch names and gold
    description boxes, then the posts. Same type as the fork's (`.fg-fork-label`,
    `.fg-fork-about`). */
-.fg-remark-sections { display: flex; flex-direction: column; gap: 2.5em; margin-top: 2em; } /* a little room under the page title (2026-12-07) */
+.fg-remark-sections { display: flex; flex-direction: column; gap: 3em; margin-top: 3.5em; } /* room under the section nav (2026-12-21) */
+.fg-remark-section { scroll-margin-top: 1.5rem; } /* a nav jump lands with a little air above */
+
+/* THE ARTICLES PAGE'S SECTION NAV (app/articles/page.tsx; Allegra's mockup, 2026-12-21):
+   the four sections side by side, each its name + chevron, its description under it.
+   Two by two on phones. Name in the heading face, like the section labels below. */
+.articles-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5em 2.5em;
+  margin-top: 4rem; /* was 2.5rem (Allegra, 2026-12-21: more room under the menu) */
+  /* Set off by the menu bar's own double rules (.masthead-menu): a thin black line
+     with blue above it on top, black with purple below it underneath. */
+  /* A lighter take on the logo's green (Allegra, 2026-12-21; the menu bar's gold
+     clashed with it, and --guide-green itself was too dark). */
+  background: #72ad3e;
+  padding: 1.5em 1.5em;
+  /* Closed on all four sides, the coloured rules too (Allegra, 2026-12-21): blue on
+     the top and left, purple on the bottom and right. */
+  border: 1.5px solid #000;
+  box-shadow:
+    0 -2.5px 0 var(--guide-blue), -2.5px 0 0 var(--guide-blue),
+    0 2.5px 0 var(--guide-purple), 2.5px 0 0 var(--guide-purple);
+}
+@media (max-width: 47.99rem) { .articles-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.articles-nav-item { display: flex; flex-direction: column; gap: 0.25em; color: inherit; text-decoration: none; }
+.articles-nav-name {
+  font-family: var(--font-arvo), sans-serif;
+  font-weight: 700;
+  font-size: 0.95em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.articles-nav-tail { white-space: nowrap; }
+.articles-nav-chevron { display: inline-block; width: 0.45em; height: 0.75em; margin-left: 0.45em; vertical-align: 0; }
+.articles-nav-about { line-height: 1.35; }
+.articles-nav-item:hover .articles-nav-name { color: var(--guide-purple); }
 .fg-section-label {
   font-family: var(--font-arvo), sans-serif;
   font-weight: 700;
   font-size: 1.35em; /* a few pt bigger than the tree's 1.1 (2026-12-07); description 1.05, title 1.3 as the tree */
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  margin: 0 0 0.4em;
+  margin: 0 0 1em;
 }
 .fg-section-about {
   font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
@@ -250,7 +266,7 @@ blockquote {
   padding: 0.1em 0.3em;
   margin: 0 0 1.2em;
 }
-/* "Coming soon!" under a section with no posts yet, in the list and the fork. */
+/* "Coming soon!" under a section with no posts yet. */
 .fg-coming-soon {
   font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
   font-style: italic;
@@ -332,240 +348,8 @@ blockquote {
 }
 .fg-remark-note a:hover { text-decoration-thickness: 2px; }
 
-/* ---------------------------------------------------------------------------
-   The left column (components/Sidebar.tsx), desktop only. Allegra's mockup: logo,
-   mouse, face down the left, the gumdrop parked at the bottom. Sticky, so the
-   drawings stay put while the list scrolls past.
-   --------------------------------------------------------------------------- */
-:root {
-  --left-col: clamp(9rem, 15vw, 13rem);
-}
-
-.fg-sidebar {
-  position: sticky;
-  /* Over the fork's drawn handle, which runs behind the drawings to the window's left
-     edge. No background, or the line would stop at this column. */
-  z-index: 2;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(2.5rem, 8.5vh, 5.5rem); /* was clamp(2rem, 7vh, 4.5rem); farther apart once the labels went permanent (Allegra, 2026-12-02) */
-  padding: 2.5rem 1rem 0;
-}
-.fg-sidebar-item { display: block; }
-.fg-logo-link { width: 100%; max-width: 8rem; aspect-ratio: 392 / 640; }
-/* HoverBlob fills its parent, so each linked drawing gets a definite box; the aspect
-   ratios are the files' own (1064x866 and 328x479). */
-.fg-mouse { width: 75%; max-width: 7rem; aspect-ratio: 1064 / 866;
-  margin-top: 1.5rem; } /* down a little, so the fork's handle clears "about" (Allegra, 2026-12-07) */
-.fg-face { width: 48%; max-width: 4.5rem; aspect-ratio: 328 / 479; /* a little bigger (Allegra, 2026-12-01) */
-  margin-top: 0.75rem; } /* down with the mouse, and a touch more (2026-12-07) */
-
-/* ---------------------------------------------------------------------------
-   THE FORK (components/Fork.tsx): the guide page's remark list as a tree on its side,
-   desktop only: the handle off the page's left edge, the tines off its right.
-   --------------------------------------------------------------------------- */
-.fg-fork {
-  --fork-line: 1.85em;
-  /* THE BOX'S HEIGHT sets the drawing's scale: one drawing unit is --fu px (the knot is
-     half the height). Sized to sit under the title on a laptop screen. */
-  --fork-h: clamp(26rem, 66vh, 44rem);
-  --fu: calc(var(--fork-h) / var(--fork-across));
-  /* Where the knot's left edge sits: room on its left for Foundation's titles. */
-  --knot-x: clamp(17rem, 31%, 28rem); /* was clamp(15rem, 26%, 24rem); wider for full titles (Allegra, 2026-12-07) */
-  position: relative;
-  display: flow-root;
-  /* Room between the heading and the top tine. Was 2.5em; up a smidge (Allegra,
-     2026-12-07). */
-  margin: 1.75em 0 0;
-  font-size: 0.8em;
-}
-/* The turned knot drawing; top, width and height set inline from the geometry. */
-.fg-fork-art { position: absolute; left: var(--knot-x); }
-.fg-fork-img { width: 100%; height: 100%; display: block; position: relative; }
-
-/* The drawn lines (lib/handLine.ts), in the drawing's own box but running far outside
-   it; the page grid (`overflow: clip` in guide/page.tsx) cuts them at the window's
-   edges. Behind the sidebar and buttons (z-index there). */
-.fg-fork-ext {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: #000;
-  pointer-events: none;
-}
-
-/* A branch: its label, then its posts, UNDER its line. Placed inline (Fork.tsx): the
-   three tines' from where their swerve ends to the box's right edge; Foundation in the
-   flow under the handle. z-index so an open note's box sits over the lines. */
-.fg-fork-branch {
-  position: absolute;
-  right: 1rem;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.fg-fork-branch[data-branch="foundational"] { right: auto; }
-/* A branch with a note open comes to the front, so the note covers the next tine's name
-   rather than the name printing over the note (Allegra, 2026-12-02). */
-.fg-fork-branch:has(.fg-fork-note-wrap.open) { z-index: 3; }
-/* ...and its posts take the page's cream, so nothing shows in the strip between the
-   coloured rule and the note box (the next name's first letter did). */
-.fg-fork-branch:has(.fg-fork-note-wrap.open) .fg-fork-item {
-  background: linear-gradient(var(--background), var(--background)) left / 0.9em 100% no-repeat;
-}
-/* A title's last word and its icon never part (Fork.tsx `fg-fork-tail`). */
-.fg-fork-tail { white-space: nowrap; }
-
-/* Branch names. Small Arvo caps. */
-.fg-fork-label {
-  font-family: var(--font-arvo), sans-serif;
-  font-weight: 700;
-  font-size: 1.1em; /* was 0.85em; bigger (Allegra, 2026-12-01) */
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  margin-bottom: 0.4em;
-}
-/* A branch's description, always shown (Allegra, 2026-12-07): a line between the name
-   and the posts on a faint gold box, with a teeny bit of padding, hugging the text. It was the
-   pale purple note box when it dropped down; kept open, that crowded the next lane's
-   line on smaller screens. */
-.fg-fork-about {
-  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
-  font-size: 1.05em;
-  line-height: 1.25;
-  width: fit-content;
-  max-width: 24em;
-  background: color-mix(in srgb, var(--guide-gold) 15%, var(--background));
-  padding: 0.1em 0.25em;
-  margin: -0.15em 0 0.5em;
-}
-/* On the three tines the box sits to the RIGHT of the name, on its line (Allegra,
-   2026-12-07), which saves the tines' lanes a line of height; Foundation, in its
-   narrow column, keeps it underneath. */
-.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-head {
-  display: flex;
-  align-items: center; /* see the centring note below */
-  flex-wrap: wrap; /* no room beside the name (narrow windows): the box drops under it */
-  column-gap: 0.8em;
-  row-gap: 0.25em;
-  margin-bottom: 0.5em;
-  align-self: stretch; /* the branch's full width, so a short box isn't pushed under */
-}
-.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-about { margin: 0; max-width: none; }
-/* The slot decides beside-or-under: it stays beside the name while 15em of room is
-   left there, filling the rest of the line; the box inside still hugs its text, and
-   wraps onto a second line within the slot if it must. */
-.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-about-slot { flex: 1 1 15em; }
-.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-label { margin: 0; }
-/* CENTRING THE BOX ON THE NAME (Allegra, 2026-12-07). `align-items: center` centres
-   the two LINE BOXES, but Arvo's capitals sit high in theirs, so the box looked low.
-   Fixed line heights make the fonts' spacing the same in every browser (`normal`
-   varies), and the box is nudged up by what that leaves: measured in a screenshot,
-   the box's middle and the name's capitals' middle then agree within a quarter of a
-   pixel. Works in any browser (no `text-box`, which older Safari lacks). Retune `top`
-   if a font, size or padding here changes. */
-.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-label { line-height: 1; }
-.fg-fork-branch:not([data-branch="foundational"]) .fg-fork-about {
-  line-height: 1.25;
-  padding: 0.12em 0.3em;
-  position: relative;
-  top: -0.045em;
-}
-
-/* The bare `ul` rule above is unlayered, so markers and padding go explicitly. */
-.fg-fork-posts {
-  list-style: none;
-  padding-left: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: inherit;
-}
-.fg-fork-item {
-  margin: 0 0 0.45em;
-  border-left: 4px solid var(--rule); /* was 2px; thicker (Allegra, 2026-12-02) */
-  padding-left: 0.6em;
-  text-align: left;
-}
-
-.fg-fork-row { display: block; } /* inline title + icon: the icon follows the last word */
-
-/* The title: bold, and a button (it opens the note).
-   A step bigger than the fork's other text (Allegra, 2026-12-01). */
-.fg-fork-title {
-  /* Garamond (Allegra, 2026-12-02), a little bigger than the Lato/Arvo it replaces:
-     Garamond is small on its body. */
-  font-size: 1.3em;
-  font-family: var(--font-garamond), Garamond, "Times New Roman", serif;
-  font-weight: 600;
-  line-height: 1.3;
-  cursor: pointer;
-}
-.fg-fork-row .fg-fork-open { font-size: 1.15em; } /* icon sized to the title it follows */
-.fg-fork-title:hover,
-.fg-fork-row:has(.fg-fork-title:hover) .fg-fork-title, /* both halves of a title at once */
-.fg-fork-title[aria-expanded="true"] { color: var(--accent-secondary); transition: color 0.15s ease; }
-
-.fg-fork-open,
-.fg-fork-open:link,
-.fg-fork-open:visited { color: inherit; display: inline; }
-.fg-fork-open:hover { color: var(--accent-secondary); }
-.fg-open-icon {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.35em;
-  vertical-align: -0.05em;
-}
-
-/* The note: slides open under its title. grid-template-rows 0fr → 1fr is the one
-   pure-CSS way to animate to an unknown height. */
-.fg-fork-note-wrap {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease;
-}
-.fg-fork-note-wrap.open { grid-template-rows: 1fr; }
-.fg-fork-note-clip { overflow: hidden; min-height: 0; }
-.fg-fork-note {
-  width: 18em;
-  max-width: 100%; /* never wider than its branch, or the clip above cuts it off */
-  margin-top: 0.35em;
-  padding: 0.6em 0.8em;
-  border-radius: 4px;
-  /* A paler version of the post's own rule colour. */
-  background: color-mix(in srgb, var(--rule) 16%, var(--background));
-  white-space: normal;
-  line-height: 1.45;
-}
-.fg-fork-note p { margin: 0 0 0.5em; }
-.fg-fork-read,
-.fg-fork-read:link,
-.fg-fork-read:visited {
-  font-family: var(--font-arvo), sans-serif;
-  font-weight: 700;
-  color: inherit;
-  text-decoration: none;
-}
-.fg-fork-read:hover { color: var(--accent-secondary); }
-
-/* The home page's right column is narrower than the blog's, so the fork gets the
-   width; the signup inside it shrinks to match (Allegra, 2026-12-01). */
-:root { --right-col-home: clamp(9rem, 12vw, 14rem); }
+/* The Subscribe dropdown's form text (Subscribe.tsx). */
 .fg-signup-small { --form-text: clamp(0.75rem, 0.8vw, 1rem); }
-
-/* Wide screens show the fork instead of the list. A plain rule, NOT Tailwind's
-   `lg:hidden`: `.fg-remark-list { display: flex }` above is unlayered and would win. */
-@media (min-width: 1120px) { /* the guide page's `fork` switch */
-  .fg-remark-sections { display: none; }
-}
 
 /* ---------------------------------------------------------------------------
    SUBSCRIBE (components/Subscribe.tsx): a button pinned top-right at every size;
@@ -631,27 +415,6 @@ blockquote {
 }
 /* The clip hides the box while closed; when open, let nothing of it be cut off. */
 .fg-actions-form.open .fg-actions-form-clip { overflow: visible; }
-
-/* Author chips in a fork note: the reader's byline chip (`.chip.curator-byline` in
-   curation_mechanisms/ui/src/viewer.css): a jade pill, uppercase, tracked. */
-.fg-chips { display: flex; flex-wrap: wrap; gap: 0.35em; margin: 0 0 0.5em; }
-.fg-chip {
-  display: inline-flex;
-  align-items: center;
-  background: var(--guide-jade);
-  color: #000;
-  border-radius: 999px;
-  padding: 0.15em 0.7em;
-  font-family: var(--font-arvo), sans-serif;
-  font-size: 0.7em;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-/* A link to the contributors page now; it looks the same at rest. */
-a.fg-chip, a.fg-chip:visited { color: #000; text-decoration: none; }
-a.fg-chip:hover { color: var(--accent-secondary); }
-
-
 
 /* /contributors: a row of pictures, each with its name under it. */
 .fg-contributors {
@@ -769,6 +532,15 @@ a.fg-contributor-name:hover { background-size: 100% 0.6em; }
   text-decoration: none;
 }
 .front-latest-title:hover { color: var(--guide-purple); }
+/* The "open this" icon (OpenIcon.tsx), sized to the text it follows. Was in the fork's
+   CSS; kept when the fork was deleted (2026-12-21). */
+.fg-open-icon {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.35em;
+  vertical-align: -0.05em;
+}
 .front-latest-intro p { margin: 0.5em 0 0; }
 /* The two lower sections side by side; stacked on phones. */
 .front-pair { display: grid; grid-template-columns: 1fr; gap: 0 3em; margin-top: 3em; } /* was 1.5em (Allegra, 2026-12-21) */

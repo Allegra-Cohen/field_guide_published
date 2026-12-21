@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import styles from "./nye.module.css";
 import { Stars, randomStars } from "@/app/components/Stars";
 
@@ -56,14 +57,14 @@ function Finale() {
   return (
     <div className={styles.finale} role="dialog" aria-label="Happy New Year from the Guide">
       <Stars stars={stars} />
-      <a href="/guide/" className={styles.finaleLogoLink} aria-label="Back to the Guide"
+      <Link href="/" className={styles.finaleLogoLink} aria-label="Back to the Guide"
          style={{ opacity: logoReady ? 1 : 0, transition: "opacity 0.4s ease, transform 0.25s ease, filter 0.25s ease" }}>
         {/* width/height: the file's own size, so its box is right before it loads. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={art("nye_logo")} alt="" className={styles.finaleLogo}
              width={1024} height={1683}
              onLoad={(e) => { e.currentTarget.decode().catch(() => {}).finally(() => setLogoReady(true)); }} />
-      </a>
+      </Link>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={art("note")} alt="Happy New Year!" className={styles.finaleNote} />
       <p className={styles.finaleFrom}>...from the Guide</p>
