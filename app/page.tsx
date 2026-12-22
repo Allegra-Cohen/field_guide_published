@@ -2,7 +2,9 @@ import Link from "next/link";
 import { VisitCounter } from "@/app/components/VisitCounter";
 import { OpenIcon } from "@/app/components/OpenIcon";
 import { CornerMischief } from "@/app/components/Mischief";
+import { GameButton } from "@/app/components/GameButton";
 import { getFieldGuideEntries } from "@/lib/field-guide";
+import { getThinkingPosts } from "@/lib/thinking";
 import { diagramCrop } from "@/lib/thumbCrop";
 import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 
@@ -29,6 +31,39 @@ export const metadata = {
     images: [OG_IMAGE],
   },
 };
+
+/** How many posts the front page shows (Allegra: "three to four"). */
+const THINKING_SHOWN = 4;
+
+function ThinkingFeed() {
+  const posts = getThinkingPosts().slice(0, THINKING_SHOWN);
+  return (
+    <ul className="front-thinking">
+      {posts.map((p) => (
+        <li key={p.slug} className="front-think">
+          {/* The author's chip on the left (the reader's jade contributor chip,
+              linking to their spot on /contributors/), the date small on the right
+              (Allegra, 2026-12-22). */}
+          <div className="front-think-meta">
+            {p.author
+              ? <Link href={p.author.anchor} className="contributor-chip">{p.author.handle}</Link>
+              : <span />}
+            <time dateTime={p.date}>{formatDate(p.date)}</time>
+          </div>
+          <div className="front-think-body" dangerouslySetInnerHTML={{ __html: p.html }} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "2026-12-22" -> "Dec 22, 2026", read as a calendar date (no time zone shift). */
+function formatDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US",
+    { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
 
 async function Latest() {
   // getFieldGuideEntries is oldest first; the newest that has a way in.
@@ -70,18 +105,29 @@ export default function FrontPage() {
     <>
       <VisitCounter />
       <main className="page-frame front">
+        {/* The seasonal game button, above The Latest (Allegra, 2026-12-22: moved here
+            out of the masthead menu). */}
+        <div className="front-game"><GameButton /></div>
         <Latest />
 
         <div className="front-pair">
           <section className="front-section">
             <h2 className="front-heading">Spotlights</h2>
-            {/* Empty until the first spotlight exists. */}
-            <div className="front-box front-spotlight" />
+            {/* A mystery contributor until the first real spotlight (Allegra, 2026-12-22). */}
+            <div className="front-box front-spotlight">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/drawings/mystery.png" alt="A mystery contributor, face a question mark" />
+              <p>
+                The Guide has started recruiting contributors! Stay tuned for our first
+                guest article in the new year.
+              </p>
+            </div>
           </section>
           <section className="front-section">
-            <h2 className="front-heading">What We&rsquo;re Reading</h2>
-            {/* Empty until the feed is designed. */}
-            <div className="front-box front-reading" />
+            {/* Short posts, newest first (lib/thinking.ts; Allegra, 2026-12-22: was
+                "What We're Reading"). */}
+            <h2 className="front-heading">What We&rsquo;re Thinking</h2>
+            <ThinkingFeed />
           </section>
         </div>
       </main>

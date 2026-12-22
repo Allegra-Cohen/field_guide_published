@@ -2,6 +2,8 @@ import type React from 'react'
 import { useLayoutEffect, useRef } from 'react'
 import { renderMarkdown } from '../markdown'
 import { DocumentDetail } from './DocumentDetail'
+import { remarkPageHref } from '../remarkNames'
+import { ContributorChip } from './ContributorChip'
 import type { Author, Model } from '../readModel'
 import type { ReadNode } from '../types'
 
@@ -131,6 +133,11 @@ function ConceptBody({ conceptId, model, onOpen, linkLabel, onCite }: {
 }) {
   const description = (model.nodeById.get(conceptId)?.attributes.description ?? '') as string
   const docIds = model.docsOfConcept.get(conceptId) ?? []
+  // THE GUIDE'S OWN ARTICLES FIRST (Allegra, 2026-12-22): the articles about this
+  // concept, above its documents. A row opens the article through the same `onOpen`
+  // router as everything else (the reader opens it in place; the site's map goes to its
+  // page). With none, the card is exactly as before: no labels, just the documents.
+  const remarkIds = model.remarksAbout.get(conceptId) ?? []
   return (
     <>
       {/* A div, not a <p>: renderMarkdown returns block elements, and a paragraph
@@ -139,6 +146,18 @@ function ConceptBody({ conceptId, model, onOpen, linkLabel, onCite }: {
         <div className="concept-description md-body">
           {renderMarkdown(description, linkLabel, onCite)}
         </div>
+      )}
+      {remarkIds.length > 0 && (
+        <>
+          <div className="concept-guide">
+          <div className="concept-list-label">In the Guide</div>
+          {remarkIds.map((rid) => (
+            <RemarkRow key={rid} id={rid} label={model.artifactById.get(rid)?.label ?? rid}
+              author={model.artifactById.get(rid)?.author ?? null} onOpen={onOpen} />
+          ))}
+          </div>
+          <div className="concept-list-label">Documents</div>
+        </>
       )}
       {docIds.length === 0
         ? <p className="muted sidecard-empty">No documents.</p>
@@ -203,6 +222,34 @@ function EntityBody({ entityId, model, onOpen }: {
               authors={model.authorsOf.get(did) ?? []} onOpen={onOpen} />
           ))}
       </div>
+    </div>
+  )
+}
+
+// One of the Guide's own articles in a concept card (Allegra, 2026-12-22): a row like a
+// document's, its title and the author's jade contributor chip. The row opens the
+// article's own page in a NEW TAB, so the reader keeps their place; where there is no
+// page (an unnamed article, the curator's own viewer) it opens in place through
+// `onOpen`. The chip is its own link (to the Contributors page) and keeps its click.
+// No date: the graph only knows when the article was last EDITED, which isn't the date
+// a reader would expect.
+function RemarkRow({ id, label, author, onOpen }: {
+  id: string; label: string; author: string | null; onOpen: (id: string) => void
+}) {
+  const go = () => {
+    const href = remarkPageHref(id)
+    if (href) window.open(href, '_blank', 'noopener')
+    else onOpen(id)
+  }
+  return (
+    <div className="doc-row remark-row" role="link" tabIndex={0}
+      onClick={go} onKeyDown={(e) => { if (e.key === 'Enter') go() }}>
+      <div className="doc-row-title">{label}</div>
+      {author && (
+        <div className="doc-row-authors" onClick={(e) => e.stopPropagation()}>
+          <ContributorChip handle={author} className="curator-byline" />
+        </div>
+      )}
     </div>
   )
 }

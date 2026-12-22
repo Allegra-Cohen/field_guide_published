@@ -3,6 +3,7 @@
 // and its overrides win. viewer.css holds the diagram's rules (.tp-box, .tp-dots, …),
 // split out of styles.css for the reader; without it the card drew boxes and dots as
 // flat unstyled pills (found 2026-12-02, the first card drawn since that split).
+import './base.css'
 import './styles.css'
 import './viewer.css'
 // The title's face, bundled like the reader's (never fetched from Google).

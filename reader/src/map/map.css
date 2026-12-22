@@ -1,0 +1,46 @@
+/* THE MAP'S BOXES AND DOTS (MapDrawing.tsx), the reader's margin-diagram look
+   (viewer.css .tp-box / .tp-box-label / .tp-dot) at the map's own scale. Shared by
+   the site's /map/ and the map lab. */
+.map-frame { position: relative; width: 100%; }
+/* With a card column (MapView's side and stacked modes): the map, then a column the
+   reader's card sits in, stuck below the top of the window as the map scrolls. The
+   column's width + gap MUST MATCH MapView.tsx CARD_COL. */
+.map-side, .map-stacked { display: flex; gap: 24px; align-items: flex-start; }
+.map-scaled { flex: none; }
+/* The column takes whatever width the map leaves, from the reader's card width (368px,
+   its 23rem at the reader's 16px rem: MapView's CARD_COL) up to 640px, past which a
+   line of card text gets too long to read. */
+.map-card-col { flex: 1 1 368px; min-width: 368px; max-width: 640px; position: sticky; top: 1.5rem; }
+/* The reader's floating card, docked: same card, but in the column rather than fixed
+   to the window's corner, as wide as the column and as tall as the window allows
+   (1.5rem clear above, as stuck, and below). */
+.map-card-col .tp-card-floating { position: static; }
+.map-card-col .tp-card-floating .viewer-sidecard { width: 100%; height: calc(100vh - 3rem); }
+
+/* THE MINIMAP beside the page's intro (MapMini.tsx): the whole arrangement as a small
+   picture, not clickable. Its width is set here; the drawing scales to fit it. */
+.map-mini { width: 100%; overflow: hidden; pointer-events: none; }
+.map-drawing { position: relative; }
+.map-box {
+  position: absolute; box-sizing: border-box;
+  border-style: solid; border-color: var(--type-concept-dark); background: #fffcf7;
+  cursor: pointer;
+}
+/* The open box, as in the reader (.tp-box.tp-selected): pale jade, label underlined. */
+.map-box.selected { background: var(--border-faint); }
+.map-box.selected > .map-label { text-decoration: underline; text-decoration-thickness: 1.5px; }
+/* The articles' diagram label: the reader's sans, bold, 13px, 15px lines (measure.ts
+   measures in exactly this). A word too long for its box breaks WITH a hyphen, and
+   only a long word (viewer.css .tp-box-label's rule). */
+.map-label {
+  position: absolute; font-family: var(--reader-font-sans); font-weight: 700; font-size: 13px;
+  color: #0f172a; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 10 5 5;
+  -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; pointer-events: none;
+}
+.map-dots { position: absolute; display: flex; flex-wrap: wrap; align-content: flex-start; pointer-events: none; }
+.map-dot {
+  flex: 0 0 auto; padding: 0; border: none; border-radius: 50%; background: #ffd014;
+  cursor: pointer; pointer-events: auto;
+}
+/* Selected, as in the reader (.tp-dot.tp-selected): ringed in every box it's in. */
+.map-dot.selected { outline: 1.5px solid #000; outline-offset: 1px; }

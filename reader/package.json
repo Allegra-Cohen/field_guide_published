@@ -6,6 +6,7 @@
   "scripts": {
     "build:viewer": "vite build --config vite.viewer.config.ts",
     "build:preview-cards": "vite build --config vite.preview-card.config.ts",
+    "build:map": "vite build --config vite.map.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

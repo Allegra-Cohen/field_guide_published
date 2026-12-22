@@ -55,7 +55,7 @@
 .pc-title {
   flex: 0 0 auto;
   margin: 0;
-  font-family: 'Arvo', var(--font-sans);
+  font-family: 'Arvo', var(--reader-font-sans);
   font-size: 2.6rem;
   font-weight: 700;
   line-height: 1.15;
@@ -65,7 +65,7 @@
 }
 
 .pc-error {
-  font-family: 'Arvo', var(--font-sans);
+  font-family: 'Arvo', var(--reader-font-sans);
   font-size: 1.5rem;
   color: #a53f2a;
 }

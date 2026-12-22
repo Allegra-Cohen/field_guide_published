@@ -6,8 +6,8 @@
    divergence from the cool slate ramp, kept as tokens so Phase 1 can retire it.
    ========================================================================= */
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --reader-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --reader-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   /* radius scale (documented; call sites not yet migrated) */
   --radius-sm: 4px;  --radius: 6px;  --radius-lg: 8px;  --radius-pill: 999px;
 
@@ -109,7 +109,7 @@
   --type-document-faint: #FFF7D6;
   --type-person: #94C7EB;
   --type-organization: #68CDC4;
-  --type-artifact: #f794dd;
+  --type-artifact: #a893fa;  /* was #f794dd (pink) until 2026-12-22, Allegra */
   --type-source: #b182e8;
   --warm-bg: #f7f7f5;
   --warm-border: #ededea;
@@ -127,12 +127,21 @@
   --warm-danger: #a33;
   --warm-danger-bg: #f6dede;
 }
-* { box-sizing: border-box; }
-html, body, #root { height: 100%; margin: 0; }
-body {
-  font: 14px/1.5 var(--font-sans);
-  color: var(--ink); background: var(--bg);
+/* THE READER'S SURFACE. Everything this file styles lives inside the app's #root, or
+   inside a card (.viewer-sidecard), which other pages mount on their own (the site's
+   /map/). The page-wide rules (box-sizing, html/body) are in base.css, which only the
+   reader's own entry points load, so this file can sit on any page without restyling
+   it. Element rules below are scoped the same way, through :where() so they keep the
+   specificity of a bare element selector and every override written against them
+   still wins (Allegra, 2026-12-22). */
+:where(#root) {
+  font: 14px/1.5 var(--reader-font-sans);
+  color: var(--ink);
 }
+/* A card carries the reader's typeface wherever it's mounted, but ONLY the family:
+   its size, line height and colour are inherited from where it sits (the inline card
+   takes the prose's line height), exactly as before this split. */
+:where(.viewer-sidecard) { font-family: var(--reader-font-sans); }
 /* Headings were browser-default in five places and hand-sized in two, so the
    same h2 rendered at three sizes across panels that sit side by side. Sized
    explicitly here; panels override only where the role genuinely differs
@@ -141,19 +150,19 @@ body {
    app's emphasis weight — so a person/org panel title (a plain <h3>) came out
    heavier than the concept and document panel titles beside it, which are
    .concept-name inputs at 600. */
-h2, h3, h4 { font-weight: 600; }
-h2 { font-size: var(--text-xl); }
-h3 { font-size: var(--text-lg); }
-h4 { font-size: var(--text-sm); }
+:where(#root, .viewer-sidecard) :is(h2, h3, h4) { font-weight: 600; }
+:where(#root, .viewer-sidecard) h2 { font-size: var(--text-xl); }
+:where(#root, .viewer-sidecard) h3 { font-size: var(--text-lg); }
+:where(#root, .viewer-sidecard) h4 { font-size: var(--text-sm); }
 .muted { color: var(--ink-muted); }
 /* One monospace rule for the whole app — it was 11px in .artifact-refs and 12px
    in .entities-table, which is the same job at two sizes. Mono runs visually
    large, so --text-sm sits level with 14px body text. */
-.mono { font-family: var(--font-mono); font-size: var(--text-sm); }
+.mono { font-family: var(--reader-font-mono); font-size: var(--text-sm); }
 .error { color: var(--danger); margin-left: 12px; cursor: pointer; }
 /* Outcome of a discovery run — informational, so deliberately not the error red. */
 .notice { color: var(--info); margin-left: 12px; cursor: pointer; font-size: var(--text-sm); }
-button {
+:where(#root, .viewer-sidecard) button {
   font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-strong);
   background: #74BD9F; cursor: pointer; color: #000;
 }
@@ -161,8 +170,8 @@ button {
    chrome must reach at least that to override the jade on hover, or its own
    `background` is silently dead — which is why several text-like buttons were
    flashing dark jade. Pattern to use: `.thing:hover:not(:disabled)` (0,3,0). */
-button:hover:not(:disabled) { background: #8ecbb0; }
-button:disabled { opacity: .5; cursor: default; }
+:where(#root, .viewer-sidecard) button:hover:not(:disabled) { background: #8ecbb0; }
+:where(#root, .viewer-sidecard) button:disabled { opacity: .5; cursor: default; }
 
 /* Canonical conventions (Phase 0). Every text field already matches .field's
    border/radius/type; it's the reusable source of truth for new inputs. Existing
@@ -518,11 +527,11 @@ button:disabled { opacity: .5; cursor: default; }
    different family AND ~13.3px instead of 14px. That was most of the "different
    fonts" in the entity dialog and the entities search box. Font only: a global
    width/padding here would break the checkboxes. */
-input { font: inherit; }
-textarea { width: 100%; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); resize: vertical; }
-select { width: 50%; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: #fff; cursor: pointer; }
-select:hover:not(:disabled) { border-color: #74BD9F; background: #daede5; }
-select:focus { outline: none; border-color: #74BD9F; background: #fff; }
+:where(#root, .viewer-sidecard) input { font: inherit; }
+:where(#root, .viewer-sidecard) textarea { width: 100%; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); resize: vertical; }
+:where(#root, .viewer-sidecard) select { width: 50%; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: #fff; cursor: pointer; }
+:where(#root, .viewer-sidecard) select:hover:not(:disabled) { border-color: #74BD9F; background: #daede5; }
+:where(#root, .viewer-sidecard) select:focus { outline: none; border-color: #74BD9F; background: #fff; }
 
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .plain-list li {

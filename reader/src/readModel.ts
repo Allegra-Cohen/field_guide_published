@@ -27,6 +27,10 @@ export interface Model {
   subtopicEdges: GraphEdge[]                 // concept → parent concept
   anchored: GraphEdge[]                      // artifact → node (remarks_on / cites)
   docsOfConcept: Map<string, string[]>       // conceptId → docIds (about)
+  // The Guide's own articles ABOUT a concept (`remarks_on`, not `cites`: an article
+  // that merely links a concept in passing isn't about it), in `artifacts`' order. The
+  // concept card lists them above its documents (Allegra, 2026-12-22).
+  remarksAbout: Map<string, string[]>        // conceptId → artifactIds (remarks_on)
   // The same `about` edge read the other way, for the card: a document says what it is
   // filed under. Already computed for the layout (`buildOrder` below clusters documents
   // by it); this exposes it rather than walking the edges a second time.
@@ -149,9 +153,16 @@ export function buildModel(g: ReadGraph): Model {
     .map((id) => byId.get(id))
     .filter((a): a is ReadArtifact => a !== undefined)
 
+  const remarksAbout = new Map<string, string[]>()
+  const aboutPairs = new Set(anchored.filter((e) => e.type === 'remarks_on')
+    .map((e) => `${e.source} ${e.target}`))
+  for (const c of concepts)
+    for (const a of artifacts)
+      if (aboutPairs.has(`${a.id} ${c.id}`)) push(remarksAbout, c.id, a.id)
+
   return {
     artifacts, concepts, nodeById, artifactById, conceptDepth,
-    subtopicEdges, anchored, docsOfConcept, conceptsOfDocument: conceptsOfDoc,
+    subtopicEdges, anchored, docsOfConcept, remarksAbout, conceptsOfDocument: conceptsOfDoc,
     authorsOf, memberOf, writesAt, docsByAuthor,
     order,
   }

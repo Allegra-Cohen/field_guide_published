@@ -14,7 +14,7 @@ import Viewer from './components/Viewer'
 //
 // Latin subsets only: the guide is in English and the full packages carry Cyrillic,
 // Greek and Vietnamese at every weight. Imported HERE rather than in styles.css, which
-// the curator loads too — its UI stays on --font-sans and has no use for these.
+// the curator loads too — its UI stays on --reader-font-sans and has no use for these.
 import '@fontsource/eb-garamond/latin-400.css'
 import '@fontsource/eb-garamond/latin-400-italic.css'
 import '@fontsource/eb-garamond/latin-600.css'
@@ -23,6 +23,7 @@ import '@fontsource/eb-garamond/latin-700.css'   // section headings (.md-h1/.md
 import '@fontsource/arvo/latin-400.css'
 import '@fontsource/arvo/latin-700.css'
 
+import './base.css'
 import './styles.css'
 // Viewer-exclusive CSS, split out of styles.css so the curator build (main.tsx)
 // never has to load it — see viewer.css's own header for the split's reasoning.

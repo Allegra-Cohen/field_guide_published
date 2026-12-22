@@ -24,8 +24,6 @@ import rehypeStringify from "rehype-stringify";
 // file named the-cognitives.md is never a route.
 const entriesDirectory = path.join(process.cwd(), "app/entries");
 
-const introFile = path.join(process.cwd(), "app/intro.md");
-
 // The viewer, and the names its `?open=` understands.
 //
 // `remarkSlugs.json` is written by hand in the FIELD GUIDE repo (`ui/src/`) and copied
@@ -118,7 +116,7 @@ const processor = unified()
   .use(rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] })
   .use(rehypeStringify);
 
-function renderMarkdown(body: string): string {
+export function renderMarkdown(body: string): string {
   return String(processor.processSync(body));
 }
 
@@ -204,19 +202,8 @@ export function getFieldGuideEntries(): FieldGuideEntry[] {
   return entries.sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
-/** The prose between the page heading and the list, as HTML.
- *
- *  Its own file rather than a paragraph in `page.tsx` so that changing the words is
- *  editing Markdown, not JSX. Empty string when the file is missing or blank, which the
- *  page renders as nothing at all -- there is no requirement that an intro exist. */
-export function getFieldGuideIntro(): string {
-  if (!fs.existsSync(introFile)) return "";
-  const { content } = matter(fs.readFileSync(introFile, "utf8"));
-  return content.trim() ? renderMarkdown(content) : "";
-}
-
 /** A page's prose from a Markdown file (path relative to the repo), as HTML — the same
- *  renderer as the intro and the notes. Used by /about (app/about/about.md). */
+ *  renderer as the notes. Used by /about (app/about/about.md). */
 export function renderMarkdownFile(relPath: string): string {
   const file = path.join(process.cwd(), relPath);
   if (!fs.existsSync(file)) return "";

@@ -223,20 +223,20 @@ blockquote {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.5em 2.5em;
   margin-top: 4rem; /* was 2.5rem (Allegra, 2026-12-21: more room under the menu) */
-  /* Set off by the menu bar's own double rules (.masthead-menu): a thin black line
-     with blue above it on top, black with purple below it underneath. */
-  /* A lighter take on the logo's green (Allegra, 2026-12-21; the menu bar's gold
-     clashed with it, and --guide-green itself was too dark). */
-  background: #72ad3e;
+  /* The diagrams' inner-box cream (#fffcf7, .map-box), like the front page's framed
+     sections (Allegra, 2026-12-22; was a lighter take on the logo's green, #72ad3e). */
+  background: #fffcf7;
   padding: 1.5em 1.5em;
-  /* Closed on all four sides, the coloured rules too (Allegra, 2026-12-21): blue on
-     the top and left, purple on the bottom and right. */
+  /* The menu bar's double rules, closed on all four sides: a thin black line, blue
+     outside it on the top and left, purple on the bottom and right (Allegra,
+     2026-12-21; the diagrams' brown was tried 2026-12-22 and dropped). */
   border: 1.5px solid #000;
   box-shadow:
     0 -2.5px 0 var(--guide-blue), -2.5px 0 0 var(--guide-blue),
     0 2.5px 0 var(--guide-purple), 2.5px 0 0 var(--guide-purple);
 }
-@media (max-width: 47.99rem) { .articles-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Phones: one section per line (Allegra, 2026-12-22; two columns squeezed the names). */
+@media (max-width: 47.99rem) { .articles-nav { grid-template-columns: minmax(0, 1fr); } }
 .articles-nav-item { display: flex; flex-direction: column; gap: 0.25em; color: inherit; text-decoration: none; }
 .articles-nav-name {
   font-family: var(--font-arvo), sans-serif;
@@ -543,9 +543,60 @@ a.fg-contributor-name:hover { background-size: 100% 0.6em; }
 }
 .front-latest-intro p { margin: 0.5em 0 0; }
 /* The two lower sections side by side; stacked on phones. */
-.front-pair { display: grid; grid-template-columns: 1fr; gap: 0 3em; margin-top: 3em; } /* was 1.5em (Allegra, 2026-12-21) */
+.front-pair { display: grid; grid-template-columns: 1fr; gap: 2.5em 3em; margin-top: 3em; } /* was 1.5em (Allegra, 2026-12-21) */
+/* Spotlights and What We're Thinking each framed, title and all, in the Articles
+   nav's frame (Allegra, 2026-12-22). */
+.front-pair > .front-section {
+  /* The menu bar's double rules, closed on all four sides: a thin black line, blue
+     outside it on the top and left, purple on the bottom and right (Allegra,
+     2026-12-21; the diagrams' brown was tried 2026-12-22 and dropped). */
+  border: 1.5px solid #000;
+  box-shadow:
+    0 -2.5px 0 var(--guide-blue), -2.5px 0 0 var(--guide-blue),
+    0 2.5px 0 var(--guide-purple), 2.5px 0 0 var(--guide-purple);
+  padding: 1.5em;
+  /* The whole frame filled with the diagrams' inner-box cream (#fffcf7, .map-box;
+     Allegra, 2026-12-22). */
+  background: #fffcf7;
+}
+.front-pair > .front-section > .front-heading { margin-top: 0; }
+/* Phones, where the two stack: no boxes, just the sections (Allegra, 2026-12-22). */
+@media (max-width: 47.99rem) {
+  .front-pair > .front-section { border: none; box-shadow: none; padding: 0; background: none; }
+}
 @media (min-width: 48rem) { .front-pair { grid-template-columns: 1fr 1fr; } }
 .front-box { background: #fff; aspect-ratio: 4 / 3; }
+/* The stand-in spotlight: the mystery contributor beside the note (Allegra, 2026-12-22). */
+/* On the framed section's own cream (below); flush with the heading. */
+.front-spotlight { display: flex; align-items: center; gap: 1.5em; padding: 0; background: none; }
+/* WHAT WE'RE THINKING (lib/thinking.ts; Allegra, 2026-12-22): short posts, newest
+   first, each with a coloured rule down its left like the Articles list's, the rule
+   cycling through the logo's colours by position. */
+.front-thinking { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.5em; }
+/* On the framed section's cream (.front-pair > .front-section): just the bar. */
+.front-think { border-left: 4px solid var(--guide-gold); padding-left: 0.9em; }
+.front-think:nth-child(5n+2) { border-left-color: var(--guide-crimson); }
+.front-think:nth-child(5n+3) { border-left-color: var(--guide-green); }
+.front-think:nth-child(5n+4) { border-left-color: var(--guide-purple); }
+.front-think:nth-child(5n+5) { border-left-color: var(--guide-blue); }
+/* Chip left, date right, above the post (Allegra, 2026-12-22). */
+.front-think-meta { display: flex; justify-content: space-between; align-items: center; gap: 1em; margin-bottom: 0.5em; }
+.front-think-meta time { font-family: var(--font-arvo), serif; font-size: 0.58em; color: #000; white-space: nowrap; }
+/* A contributor's chip, as in the reader (reader/src/viewer.css .chip.curator-byline):
+   jade, the handle in small caps-tracked sans, a link to their spot on /contributors/
+   that turns purple when pointed at. */
+.contributor-chip, .contributor-chip:visited {
+  display: inline-flex; align-items: center;
+  background: #74BD9F; border: 1px solid #74BD9F; border-radius: 12px; color: #000;
+  padding: 3px 12px; text-decoration: none; text-transform: uppercase;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.06em;
+}
+.contributor-chip:hover { color: var(--guide-purple); }
+.front-think-body p { margin: 0 0 0.5em; line-height: 1.5; }
+.front-think-body p:last-child { margin-bottom: 0; }
+.front-think-body a { color: var(--guide-purple); }
+.front-spotlight img { height: 85%; width: auto; flex: none; }
+.front-spotlight p { margin: 0; line-height: 1.5; }
 
 /* The seasonal game's button (GameButton.tsx), centred under the masthead menu on the
    front page (Allegra, 2026-12-21; was between the old splash's title and triangle). Midnight blue and stars from the game's winner screen; the
@@ -640,24 +691,95 @@ a.fg-contributor-name:hover { background-size: 100% 0.6em; }
 .masthead-menu-item:hover,
 .masthead-menu-item.is-current { color: var(--guide-purple); } /* current page: MenuLinks.tsx */
 .masthead-subscribe .fg-action { font-size: 1em; }
-/* The seasonal game button in the bar: the Subscribe button's size. */
-.masthead-game:empty { display: none; }
-/* A flex box, so the button sits at the bar's middle rather than on a text baseline. */
-.masthead-game { display: flex; align-items: center; }
-.masthead-menu .game-button { font-size: 1em; font-weight: 400; padding: 0.3em 1em; }
-/* Phones: the tagline goes under the title, spanning the row; the title gets the
-   room it gave up, so it grows. */
+/* The bar's phone row (the tagline again + the hamburger) is for phones only
+   (MastheadMenu.tsx); on wider screens the bar is just the menu, as it always was. */
+.masthead-bar-row { display: none; }
+/* PHONES (Allegra, 2026-12-22): everything left-aligned. A bigger title, its main line
+   allowed onto two lines ("The Field Guide / to Thinking") so it can be big; the logo
+   as tall as the title. Then the GOLD BAR, between its blue and purple rules, holding
+   the tagline with a small hamburger at its LEFT (Allegra, 2026-12-22). The button
+   slides the menu out from the left over the page, on a dimmed backdrop (an overlay,
+   not a drop-down; MastheadMenu.tsx). (The top row's own tagline is hidden here: the
+   bar has its copy.) */
 @media (max-width: 56rem) {
-  .masthead-top { grid-template-columns: auto 1fr; padding: 3vw 4vw; column-gap: 3vw; }
-  .masthead-logo img { height: 13vw; width: calc(13vw * 392 / 640); }
-  .masthead-title-main { font-size: 5.4vw; }
-  .masthead-title-sub  { font-size: 3.15vw; }
-  .masthead-tagline { grid-column: 1 / -1; justify-self: center; max-width: none; margin-top: 2vw; font-size: max(0.85rem, 2.6vw); }
-  .masthead-menu { font-size: max(0.8rem, 2.4vw); padding: 1.5vw 2vw; }
-  /* The game button takes its own row under the four links + Subscribe. */
-  .masthead-menu { flex-wrap: wrap; row-gap: 1.5vw; }
-  .masthead-game { order: 10; flex-basis: 100%; display: flex; justify-content: center; }
+  .masthead-top { grid-template-columns: auto 1fr; align-items: center; padding: 4vw; column-gap: 3.5vw; }
+  .masthead-logo img { height: 25vw; width: calc(25vw * 392 / 640); }
+  .masthead-title { white-space: normal; }
+  .masthead-title-main { font-size: 8.6vw; line-height: 1.05; }
+  .masthead-title-sub  { font-size: 3.85vw; padding-left: 0; margin-top: 0.35em; white-space: nowrap; }
+  .masthead-top .masthead-tagline { display: none; }
+  /* The bar: the menu bar's own gold and rules (.masthead-menu), moved out to this
+     wrapper so they hold the tagline row too. */
+  .masthead-bar {
+    background: #fcc864;
+    border-top: 1.5px solid #000; border-bottom: 1.5px solid #000;
+    box-shadow: 0 -2.5px 0 var(--guide-blue), 0 2.5px 0 var(--guide-purple);
+    margin: 2.5px 0; padding: 0.6rem 4vw;
+    position: relative; z-index: 6;
+  }
+  .masthead-bar-row { display: flex; align-items: center; gap: 3vw; }
+  .masthead-bar-tagline {
+    flex: 1; margin: 0; text-align: left;
+    font-family: var(--font-garamond), Garamond, serif; font-size: max(1rem, 4.4vw); line-height: 1.3; /* +2px (Allegra, 2026-12-22) */
+  }
+  .masthead-menu-toggle {
+    flex: none; display: flex; align-items: center; justify-content: center;
+    width: 2.4rem; height: 2.4rem; padding: 0; margin-left: -0.4rem; order: -1;
+    background: none; border: none; color: #000; cursor: pointer;
+  }
+  .masthead-menu-toggle svg { width: 1.35rem; height: 1.1rem; fill: none; stroke: currentColor;
+    stroke-width: 2.2; stroke-linecap: round; }
+  /* THE SLIDE-OUT PANEL: the bar's gold, full height at the left, closed by a black
+     line with the purple rule outside it (the bar's lower edge, turned on its side).
+     Off-screen and hidden until opened; it slides in. Raised above everything,
+     the corner mouse included (z-index 20), while open. */
+  .masthead.is-open .masthead-bar { z-index: 50; }
+  .masthead-menu {
+    position: fixed; top: 0; bottom: 0; left: 0; width: min(80vw, 20rem);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem;
+    margin: 0; padding: 1rem 6vw 2rem; overflow-y: auto;
+    background: #fcc864;
+    border: none; border-right: 1.5px solid #000; box-shadow: 2.5px 0 0 var(--guide-purple);
+    font-size: 1.2rem;
+    transform: translateX(calc(-100% - 4px)); visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .masthead.is-open .masthead-menu {
+    transform: none; visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
+  }
+  .masthead-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  }
+  .masthead.is-open .masthead-backdrop { opacity: 1; pointer-events: auto; }
+  .masthead-menu-close {
+    display: flex; align-items: center; justify-content: center;
+    width: 2.4rem; height: 2.4rem; padding: 0; margin: 0 0 0.4rem -0.4rem;
+    background: none; border: none; color: #000; cursor: pointer;
+  }
+  .masthead-menu-close svg { width: 1.35rem; height: 1.1rem; fill: none; stroke: currentColor;
+    stroke-width: 2.2; stroke-linecap: round; }
+  /* Subscribe sits at the list's left edge here, so its form opens rightward (on
+     wider screens it's at the bar's right end and opens leftward). */
+  .masthead-menu .fg-subscribe-inline .fg-actions-form { right: auto; left: 0; }
+  /* The mouse at the panel's foot. */
+  .masthead-menu .masthead-bar-mouse {
+    display: block; width: 60%; max-width: 10rem; margin-top: auto; align-self: flex-end;
+    pointer-events: none;
+  }
 }
+@media (max-width: 56rem) and (prefers-reduced-motion: reduce) {
+  .masthead-menu, .masthead.is-open .masthead-menu, .masthead-backdrop { transition: none; }
+}
+/* Phone-only pieces, hidden on wider screens. */
+.masthead-backdrop, .masthead-menu-close { display: none; }
+@media (max-width: 56rem) { .masthead-backdrop { display: block; } .masthead-menu-close { display: flex; } }
+.masthead-bar-mouse { display: none; }
+/* The seasonal game button: on the front page, centred above The Latest, well padded
+   (app/page.tsx .front-game; Allegra, 2026-12-22: moved out of the masthead menu). */
+.front-game:empty { display: none; }
+.front-game { display: flex; justify-content: center; padding: 1.25rem 0 1.75rem; }
 
 /* The column every magazine page sits in: the masthead's own box (.masthead-top: the
    same max-width and side padding at every width), so a page's left edge is the
@@ -674,3 +796,39 @@ a.fg-contributor-name:hover { background-size: 100% 0.6em; }
    the text stops short of its strip rather than running under it: its 1.25rem offset
    + its 4rem box + a gap = 6.5rem. */
 @media (min-width: 64rem) { .page-frame { padding-right: max(6vw, 6.5rem); } }
+/* The map has no mouse (it's on the front page only), and every pixel of width goes
+   to the drawing's size, so its right edge matches its left (app/map/page.tsx). */
+/* On a big monitor the map also runs past the site's 100rem column on the RIGHT, to
+   the window's own 6vw gutter, so the card column can use that margin (Allegra,
+   2026-12-22). The left edge stays exactly where every page's is: in line with the
+   logo, i.e. the centred 100rem box's left edge + its 6vw padding. */
+@media (min-width: 64rem) {
+  .page-frame.map-page {
+    max-width: none;
+    padding-left: calc(max(0px, (100vw - 100rem) / 2) + 6vw);
+    padding-right: 6vw;
+  }
+}
+/* /map/'s intro: the minimap (drawn by the map bundle into #map-mini) on the left, the
+   paragraph beside it; stacked on a phone. */
+.map-intro { display: grid; grid-template-columns: minmax(9rem, 16rem) 1fr; gap: 1.5em 2em;
+  align-items: center; margin-bottom: 2.5em; }
+.map-intro p { margin: 0; line-height: 1.55; max-width: 40em; }
+/* A grid item is never narrower than its content by default, and the minimap's content
+   is the full-size drawing (scaled only visually), which blew the phone layout out to
+   1335px. */
+.map-intro > * { min-width: 0; }
+/* Hidden until the map bundle has drawn both the minimap and the map (MapMount.tsx sets
+   data-ready), then shown together, so nothing jumps into place. Visibility, not
+   display: the space is laid out the whole time. */
+.map-page:not([data-ready]) .map-intro,
+.map-page:not([data-ready]) #map-root { visibility: hidden; }
+/* Phones (Allegra, 2026-12-22): the phone text on top, the picture under it, and no
+   clickable map (#map-root is still drawn, just not shown). */
+.map-intro-phone { display: none; }
+@media (max-width: 40rem) {
+  .map-intro { grid-template-columns: 1fr; }
+  .map-intro-wide { display: none; }
+  .map-intro-phone { display: block; order: -1; }
+  #map-root { display: none; }
+}

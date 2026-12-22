@@ -1,0 +1,10 @@
+/* THE READER'S PAGE-WIDE RULES: the only rules in the reader that style the page
+   itself rather than the reader's own elements. Loaded ONLY by the reader's entry
+   points (viewer-main.tsx, preview-card-main.tsx), never by a page that merely mounts
+   a reader component, so the site can import styles.css + viewer.css for the map's
+   card without these restyling it (Allegra, 2026-12-22). Everything else, including
+   the reader's font and its heading/button/form rules, is in styles.css, scoped to
+   #root and .viewer-sidecard. */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { font: 14px/1.5 var(--reader-font-sans); color: var(--ink); background: var(--bg); }

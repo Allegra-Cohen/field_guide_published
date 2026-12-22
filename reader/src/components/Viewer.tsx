@@ -23,15 +23,7 @@ import type { ReadArtifact, ReadGraph } from '../types'
 // remark's public name is decided; `export_guide.py` copies this same file to the blog
 // so the two sides cannot drift. See the `?open=` effect below for why it is a compiled
 // import rather than a field in the published payload.
-import remarkSlugs from '../remarkSlugs.json'
-
-const REMARK_SLUGS: Record<string, string> = remarkSlugs
-
-/** id -> name. Built once. Only one name can be the canonical one for a remark; if a
- *  remark has two (an old name kept alive beside a new one), the LAST entry wins, which
- *  is the same rule the blog's list uses when it builds its links. */
-const REMARK_NAMES: Record<string, string> = Object.fromEntries(
-  Object.entries(REMARK_SLUGS).map(([name, id]) => [id, name]))
+import { REMARK_NAMES, REMARK_SLUGS } from '../remarkNames'
 
 /** The remark named by the PATH, for the published build's per-remark folders:
  *  `/field-guide/read/the-neurorights/` → `the-neurorights`.
