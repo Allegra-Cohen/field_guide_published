@@ -17,7 +17,7 @@ import { ContributorChip } from './ContributorChip'
 import { DrivableDrawing } from './DrivableDrawing'
 import { Subscribe } from './Subscribe'
 import { useReadTracking } from '../readTracking'
-import gumdropUrl from '../assets/gumdrop_red.png'
+import mouseUrl from '../assets/about_mouse.png'
 import type { ReadArtifact, ReadGraph } from '../types'
 // Name -> remark id, for readable `?open=` links. Hand-written, and the one place a
 // remark's public name is decided; `export_guide.py` copies this same file to the blog
@@ -481,13 +481,15 @@ export default function Viewer() {
                   linkLabel={linkLabel} onCite={open} />
               )}
             </aside>
-            {/* The blog's "mischief" gumdrop (red here), parked in the lower left under
-                the footnote column. Wide screens only, as on the blog: below 1024px
-                there is no left column to park it in. See DrivableDrawing.tsx. */}
+            {/* "mischief", parked in the lower left under the footnote column: the
+                site's mouse since 2026-12-22 (was the blog's red gumdrop), the same
+                picture, size and blue label as its CornerMischief. Wide screens only:
+                below 1024px there is no left column to park it in. See
+                DrivableDrawing.tsx. */}
             <div className="tp-gumdrop">
-              <DrivableDrawing src={gumdropUrl} size="50px"
+              <DrivableDrawing src={mouseUrl} size="80px"
                 initialLeft="calc(var(--tp-gutter) + 6px)" initialBottom="1.6rem"
-                label="mischief" labelColor="#a53f2a" />
+                label="mischief" labelColor="#268eff" />
             </div>
           </div>
         ) : profile.remarkListHref ? null : (
