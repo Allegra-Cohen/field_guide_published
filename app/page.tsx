@@ -11,7 +11,7 @@ import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE } from "@/lib/site";
 /* ── The splash page, as a magazine front (Allegra's mockup, 2026-12-21) ──────────
  * Under the masthead (layout.tsx; the seasonal game button lives in its menu bar):
  * THE LATEST (the newest entry: its drawn preview card on the left, cropped to its
- * diagram (lib/thumbCrop.ts); its title and note on the right), then SPOTLIGHTS and
+ * diagram (lib/thumbCrop.ts), or the entry's own `thumb:` picture; its title and note on the right), then SPOTLIGHTS and
  * WHAT WE'RE READING side by side. Those two are empty frames for now: there is no
  * spotlight yet, and the reading feed is still being designed (MAGAZINE_PLAN.md).
  * Replaces the 2026-12-02 splash (title + triangle of drawings). Sizes: `.front-*`
@@ -73,20 +73,22 @@ async function Latest() {
   // and the whole card is scaled and shifted inside it. Percent margins are of the
   // box's WIDTH, top included, which is why both offsets divide by c.w.
   const card = `${latest.href}preview-card.png`;
-  const c = await diagramCrop(card.replace(/^\//, ""));
+  // An entry with its own `thumb:` picture shows that whole instead, uncropped.
+  const c = latest.thumb ? null : await diagramCrop(card.replace(/^\//, ""));
   return (
     <section className="front-section front-latest">
       <h2 className="front-heading">The Latest</h2>
-      {/* The post's own drawn link-preview card (export_guide.py writes one per post). */}
-      <div className="front-latest-body">
+      {/* The entry's `thumb:`, or else the post's own drawn link-preview card
+          (export_guide.py writes one per post). */}
+      <div className={`front-latest-body${latest.thumb ? " front-latest-own" : ""}`}>
         <Link href={latest.href} className="front-thumb" tabIndex={-1} aria-hidden="true"
-              style={{ aspectRatio: `${c.w} / ${c.h}` }}>
+              style={c ? { aspectRatio: `${c.w} / ${c.h}` } : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={card} alt="" style={{
+          <img src={latest.thumb ?? card} alt="" style={c ? {
             width: `${(c.width / c.w) * 100}%`,
             marginLeft: `${(-c.x / c.w) * 100}%`,
             marginTop: `${(-c.y / c.w) * 100}%`,
-          }} />
+          } : undefined} />
         </Link>
         <div>
           {/* The site's "open this" icon, as on the old guide list (OpenIcon.tsx). */}

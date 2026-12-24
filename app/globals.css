@@ -523,6 +523,29 @@ a.fg-contributor-name:hover { background-size: 100% 0.6em; }
    inline by page.tsx from lib/thumbCrop.ts. */
 .front-thumb { display: block; overflow: hidden; }
 .front-thumb img { display: block; max-width: none; height: auto; }
+/* An entry with its own `thumb:` picture (Allegra, 2026-12-24): a bit under two thirds
+   of a card's width, with the title and note enlarged to fill the picture's height.
+   Everything here is sized off the section's width (cqw), so picture and text grow
+   together and the lines break the same at every desktop width. A longer note or a
+   differently shaped picture needs a new --own-type, max-width and line-height. */
+.front-latest:has(.front-latest-own) { container-type: inline-size; }
+/* Framed like the sections below (.front-pair): black, blue top and left, purple
+   bottom and right. The drawing's own black border is cropped off in the file. */
+.front-latest-own .front-thumb {
+  width: 62.5%;
+  justify-self: center; /* phones; on desktop it fills its column */
+  border: 5px solid #000; /* thicker than the sections' 1.5px (Allegra, 2026-12-24) */
+  box-shadow:
+    0 -2.5px 0 var(--guide-blue), -2.5px 0 0 var(--guide-blue),
+    0 2.5px 0 var(--guide-purple), 2.5px 0 0 var(--guide-purple);
+}
+.front-latest-own .front-thumb img { width: 100%; }
+@media (min-width: 48rem) {
+  .front-latest-own { --own-type: 2.6cqw; grid-template-columns: 32cqw 1fr; column-gap: 5.5cqw; padding-left: 2.5cqw; }
+  .front-latest-own .front-thumb { width: 100%; }
+  .front-latest-own > div { font-size: var(--own-type); max-width: 57cqw; }
+  .front-latest-own .front-latest-intro { line-height: 1.64; }
+}
 .front-latest-title {
   display: block;
   font-size: 1.4em;

@@ -102,6 +102,10 @@ export type FieldGuideEntry = {
    *  Built here rather than in the page so the name lookup happens once, in the one
    *  place that already knows about `remarkSlugs.json`. */
   href: string | null;
+  /** The front page's picture for this post, from `thumb:` in the frontmatter (a path
+   *  under public/), or null to use the post's link-preview card. Front page only: the
+   *  social card is never affected. */
+  thumb: string | null;
   /** The entry body, already Markdown-rendered to HTML. */
   html: string;
 };
@@ -187,6 +191,7 @@ export function getFieldGuideEntries(): FieldGuideEntry[] {
         // viewer rewrites it to this form on arrival, but what this page hands out should
         // already be the address that previews.
         href: remark ? `${VIEWER}${remarkNames[remark]}/` : null,
+        thumb: data.thumb ? String(data.thumb) : null,
         html: renderMarkdown(content),
       };
     });
